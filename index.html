@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asterisk Converter</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-asterisk"></i> Asterisk Converter</h1>
+            <p class="subtitle">Remove any patterns you specify with one click!</p>
+        </header>
+
+        <div class="converter-box">
+            <div class="input-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-keyboard"></i> Input Text</h2>
+                    <div class="examples">
+                        <button type="button" class="example-btn" data-example="example1">Example 1</button>
+                        <button type="button" class="example-btn" data-example="example2">Example 2</button>
+                        <button type="button" class="clear-btn"><i class="fas fa-broom"></i> Clear</button>
+                    </div>
+                </div>
+                <textarea id="inputText" placeholder="Paste your text here...&#10;Example: This *is* a **test** with ***multiple*** asterisks." rows="10"></textarea>
+                <div class="char-count">
+                    <span id="charCount">0</span> characters
+                </div>
+            </div>
+
+            <div class="patterns-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-sliders-h"></i> Patterns to Remove</h2>
+                    <button type="button" class="reset-patterns-btn" title="Reset to default patterns"><i class="fas fa-undo"></i> Reset</button>
+                </div>
+                <input type="text" id="patternsInput" placeholder="Enter patterns separated by commas (e.g., *, **, ***, #, ##, ###)" value="*, **, ***, #, ##, ###, ####">
+                <p class="patterns-hint">Separate multiple patterns with commas. These patterns will be completely removed from your text.</p>
+                
+                <div class="toggle-container">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="removeEmojiToggle">
+                        <span class="toggle-switch"></span>
+                        <span class="toggle-text"><i class="far fa-smile"></i> Remove Emojis</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="convertBtn" class="convert-btn">
+                    <i class="fas fa-sync-alt"></i> Convert Text
+                </button>
+                <div class="arrow">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-check-circle"></i> Converted Text</h2>
+                    <div class="copy-controls">
+                        <button id="copyBtn" class="copy-btn" disabled>
+                            <i class="far fa-copy"></i> Copy
+                        </button>
+                        <span id="copyStatus" class="copy-status"></span>
+                    </div>
+                </div>
+                <div id="outputText" class="output-text" contenteditable="false">
+                    <div class="placeholder">Converted text will appear here...</div>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        <i class="fas fa-asterisk single"></i>
+                        <span id="singleCount">0</span> emojis removed
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-asterisk double"></i>
+                        <span id="doubleCount">0</span> patterns removed
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-file-alt"></i>
+                        <span id="outputCharCount">0</span> characters
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3><i class="fas fa-info-circle"></i> How it works:</h3>
+            <ul>
+                <li>Enter patterns to remove in the input field (comma-separated)</li>
+                <li>All matching patterns will be <strong>removed completely</strong></li>
+                <li>All other text is preserved as-is</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>Made with <i class="fas fa-heart"></i> | Press Convert then Copy with one click!</p>
+        </footer>
+    </div>
+
+    <!-- Hidden examples -->
+    <div id="example1" style="display: none;">
+This *is* a **test** with ***multiple*** asterisks.
+
+**Bold text** disappears but *italic* becomes •bullet•.
+
+* Item 1
+** Item 2 (will be removed)
+*** Item 3 (will be removed)
+* Item 4
+
+Formatting *is* preserved.
+    </div>
+
+    <div id="example2" style="display: none;">
+Test # ## ### ####<br>Test * ** *** ****
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
