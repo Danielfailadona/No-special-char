@@ -1,123 +1,231 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Asterisk Converter</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXUS — Asterisk Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <!-- JARVIS Targeting Cursor -->
+    <canvas id="jarvis-canvas"></canvas>
+
+    <!-- HUD Corners -->
+    <div class="hud-corner tl"></div>
+    <div class="hud-corner tr"></div>
+    <div class="hud-corner bl"></div>
+    <div class="hud-corner br"></div>
+
     <div class="container">
-        <header>
-            <h1><i class="fas fa-asterisk"></i> Asterisk Converter</h1>
-            <p class="subtitle">Remove any patterns you specify with one click!</p>
-        </header>
+      <!-- Tab Navigation -->
+      <div class="tab-navigation">
+        <button class="tab-btn active" data-tab="converter">
+          <i class="fas fa-keyboard"></i> Converter
+        </button>
+        <button class="tab-btn" data-tab="conversion-rules">
+          <i class="fas fa-exchange-alt"></i> Conversion Rules
+        </button>
+        <button class="tab-btn" data-tab="debug">
+          <i class="fas fa-bug"></i> Debug Log
+          <span class="debug-badge" id="debugBadge">0</span>
+        </button>
+      </div>
 
-        <div class="converter-box">
-            <div class="input-section">
-                <div class="section-header">
-                    <h2><i class="fas fa-keyboard"></i> Input Text</h2>
-                    <div class="examples">
-                        <button type="button" class="example-btn" data-example="example1">Example 1</button>
-                        <button type="button" class="example-btn" data-example="example2">Example 2</button>
-                        <button type="button" class="clear-btn"><i class="fas fa-broom"></i> Clear</button>
-                    </div>
-                </div>
-                <textarea id="inputText" placeholder="Paste your text here...&#10;Example: This *is* a **test** with ***multiple*** asterisks." rows="10"></textarea>
-                <div class="char-count">
-                    <span id="charCount">0</span> characters
-                </div>
-            </div>
+      <header>
+        <h1><i class="fas fa-asterisk"></i> Asterisk Converter</h1>
+        <p class="subtitle">Remove any patterns you specify with one click!</p>
+      </header>
 
-            <div class="patterns-section">
-                <div class="section-header">
-                    <h2><i class="fas fa-sliders-h"></i> Patterns to Remove</h2>
-                    <button type="button" class="reset-patterns-btn" title="Reset to default patterns"><i class="fas fa-undo"></i> Reset</button>
-                </div>
-                <input type="text" id="patternsInput" placeholder="Enter patterns separated by commas (e.g., *, **, ***, #, ##, ###)" value="*, **, ***, #, ##, ###, ####">
-                <p class="patterns-hint">Separate multiple patterns with commas. These patterns will be completely removed from your text.</p>
-                
-                <div class="toggle-container">
-                    <label class="toggle-label">
-                        <input type="checkbox" id="removeEmojiToggle">
-                        <span class="toggle-switch"></span>
-                        <span class="toggle-text"><i class="far fa-smile"></i> Remove Emojis</span>
-                    </label>
-                </div>
-            </div>
+      <!-- Ticker -->
+      <div class="ticker">
+        <div class="ticker-inner">
+          <span class="ticker-item"><span class="t-name">NXS</span> 4,821.50 <span class="t-up">▲ +3.2%</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">LATENCY</span> 0.8ms <span class="t-up">▲ OPTIMAL</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">NODES_ACTIVE</span> 10,247 <span class="t-up">▲ +142</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">UPTIME</span> 99.97% <span class="t-up">▲ STABLE</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">THROUGHPUT</span> 48.2 GB/s <span class="t-down">▼ -1.1%</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">THREAT_LVL</span> MINIMAL <span class="t-up">▲ SECURED</span><span class="ticker-sep">|</span></span>
+          <!-- duplicate for seamless loop -->
+          <span class="ticker-item"><span class="t-name">NXS</span> 4,821.50 <span class="t-up">▲ +3.2%</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">LATENCY</span> 0.8ms <span class="t-up">▲ OPTIMAL</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">NODES_ACTIVE</span> 10,247 <span class="t-up">▲ +142</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">UPTIME</span> 99.97% <span class="t-up">▲ STABLE</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">THROUGHPUT</span> 48.2 GB/s <span class="t-down">▼ -1.1%</span><span class="ticker-sep">|</span></span>
+          <span class="ticker-item"><span class="t-name">THREAT_LVL</span> MINIMAL <span class="t-up">▲ SECURED</span><span class="ticker-sep">|</span></span>
+        </div>
+      </div>
 
-            <div class="controls">
-                <button id="convertBtn" class="convert-btn">
-                    <i class="fas fa-sync-alt"></i> Convert Text
-                </button>
-                <div class="arrow">
-                    <i class="fas fa-arrow-down"></i>
-                </div>
+      <div class="converter-box active">
+        <div class="input-section">
+          <div class="section-header">
+            <h2><i class="fas fa-keyboard"></i> Input Text</h2>
+            <div class="examples">
+              <button type="button" class="example-btn" data-example="example1">
+                Example 1
+              </button>
+              <button type="button" class="example-btn" data-example="example2">
+                Example 2
+              </button>
+              <button type="button" class="clear-btn">
+                <i class="fas fa-broom"></i> Clear
+              </button>
             </div>
-
-            <div class="output-section">
-                <div class="section-header">
-                    <h2><i class="fas fa-check-circle"></i> Converted Text</h2>
-                    <div class="copy-controls">
-                        <button id="copyBtn" class="copy-btn" disabled>
-                            <i class="far fa-copy"></i> Copy
-                        </button>
-                        <span id="copyStatus" class="copy-status"></span>
-                    </div>
-                </div>
-                <div id="outputText" class="output-text" contenteditable="false">
-                    <div class="placeholder">Converted text will appear here...</div>
-                </div>
-                <div class="stats">
-                    <div class="stat">
-                        <i class="fas fa-asterisk single"></i>
-                        <span id="singleCount">0</span> emojis removed
-                    </div>
-                    <div class="stat">
-                        <i class="fas fa-asterisk double"></i>
-                        <span id="doubleCount">0</span> patterns removed
-                    </div>
-                    <div class="stat">
-                        <i class="fas fa-file-alt"></i>
-                        <span id="outputCharCount">0</span> characters
-                    </div>
-                </div>
-            </div>
+          </div>
+          <textarea
+            id="inputText"
+            placeholder="Paste your text here...&#10;Example: This *is* a **test** with ***multiple*** asterisks."
+            rows="10"
+          ></textarea>
+          <div class="char-count"><span id="charCount">0</span> characters</div>
         </div>
 
-        <div class="info-box">
-            <h3><i class="fas fa-info-circle"></i> How it works:</h3>
-            <ul>
-                <li>Enter patterns to remove in the input field (comma-separated)</li>
-                <li>All matching patterns will be <strong>removed completely</strong></li>
-                <li>All other text is preserved as-is</li>
-            </ul>
+        <div class="patterns-section">
+          <div class="section-header">
+            <h2><i class="fas fa-sliders-h"></i> Patterns to Remove</h2>
+            <button
+              type="button"
+              class="reset-patterns-btn"
+              title="Reset to default patterns"
+            >
+              <i class="fas fa-undo"></i> Reset
+            </button>
+          </div>
+          <input
+            type="text"
+            id="patternsInput"
+            placeholder="Enter patterns separated by commas (e.g., *, **, ***, #, ##, ###)"
+            value="*, **, ***, #, ##, ###, ####"
+          />
+          <!-- <p class="patterns-hint">
+            Separate multiple patterns with commas. These patterns will be
+            completely removed from your text.
+          </p> -->
+
+          <div class="toggle-container">
+            <label class="toggle-label">
+              <input type="checkbox" id="removeEmojiToggle" />
+              <span class="toggle-switch"></span>
+              <span class="toggle-text"
+                ><i class="far fa-smile"></i> Remove Emojis</span
+              >
+            </label>
+          </div>
         </div>
 
-        <footer>
-            <p>Made with <i class="fas fa-heart"></i> | Press Convert then Copy with one click!</p>
-        </footer>
+        <div class="controls">
+          <button id="convertBtn" class="convert-btn">
+            <i class="fas fa-sync-alt"></i> Convert Text
+          </button>
+          <div class="arrow">
+            <i class="fas fa-arrow-down"></i>
+          </div>
+        </div>
+
+        <div class="output-section">
+          <div class="section-header">
+            <h2><i class="fas fa-check-circle"></i> Converted Text</h2>
+            <div class="copy-controls">
+              <button id="copyBtn" class="copy-btn" disabled>
+                <i class="far fa-copy"></i> Copy
+              </button>
+              <span id="copyStatus" class="copy-status"></span>
+            </div>
+          </div>
+          <div id="outputText" class="output-text" contenteditable="false">
+            <!-- <div class="placeholder">Converted text will appear here...</div> -->
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <i class="fas fa-asterisk single"></i>
+              <span id="singleCount">0</span> emojis removed
+            </div>
+            <div class="stat">
+              <i class="fas fa-asterisk double"></i>
+              <span id="doubleCount">0</span> patterns removed
+            </div>
+            <div class="stat">
+              <i class="fas fa-file-alt"></i>
+              <span id="outputCharCount">0</span> characters
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversion Rules Tab Content -->
+      <div class="tab-content conversion-rules-content" id="conversionRulesTab">
+        <div class="conversion-rules-section">
+          <div class="section-header">
+            <h2><i class="fas fa-exchange-alt"></i> Conversion Rules</h2>
+            <button type="button" class="add-rule-btn" id="addRuleBtn">
+              <i class="fas fa-plus"></i> Add New Rule
+            </button>
+          </div>
+          <p class="conversion-hint">
+            Define custom conversion rules. Each rule specifies what pattern to convert and what to convert it to.
+          </p>
+          <div id="conversionRulesContainer" class="conversion-rules-container">
+            <!-- Rules will be added dynamically here -->
+          </div>
+          <div class="rules-actions">
+            <button type="button" class="save-rules-btn" id="saveRulesBtn">
+              <i class="fas fa-save"></i> Save Rules
+            </button>
+            <button type="button" class="reset-rules-btn" id="resetRulesBtn">
+              <i class="fas fa-undo"></i> Reset to Default
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Debug Tab Content -->
+      <div class="tab-content debug-content" id="debugTab">
+        <div class="debug-section">
+          <div class="section-header">
+            <h2><i class="fas fa-bug"></i> Debug Log</h2>
+            <div class="debug-controls">
+              <button type="button" class="copy-debug-btn" id="copyDebugBtn"><i class="fas fa-copy"></i> Copy Log</button>
+              <button type="button" class="clear-debug-btn" id="clearDebugBtn"><i class="fas fa-trash"></i> Clear Log</button>
+            </div>
+          </div>
+          <div id="debugLog" class="debug-log"></div>
+        </div>
+      </div>
+
+      <!-- <div class="info-box">
+        <h3><i class="fas fa-info-circle"></i> How it works:</h3>
+        <ul>
+          <li>Enter patterns to remove in the input field (comma-separated)</li>
+          <li>
+            All matching patterns will be <strong>removed completely</strong>
+          </li>
+          <li>All other text is preserved as-is</li>
+        </ul>
+      </div> -->
+
+      <footer>
+        <p>
+          Made with <i class="fas fa-heart"></i> | Press Convert then Copy with
+          one click!
+        </p>
+      </footer>
     </div>
 
     <!-- Hidden examples -->
-    <div id="example1" style="display: none;">
-This *is* a **test** with ***multiple*** asterisks.
-
-**Bold text** disappears but *italic* becomes •bullet•.
-
-* Item 1
-** Item 2 (will be removed)
-*** Item 3 (will be removed)
-* Item 4
-
-Formatting *is* preserved.
+    <div id="example1" style="display: none">
+      This *is* a **test** with ***multiple*** asterisks. **Bold text**
+      disappears but *italic* becomes •bullet•. * Item 1 ** Item 2 (will be
+      removed) *** Item 3 (will be removed) * Item 4 Formatting *is* preserved.
     </div>
 
-    <div id="example2" style="display: none;">
-Test # ## ### ####<br>Test * ** *** ****
+    <div id="example2" style="display: none">
+      Test # ## ### ####<br />Test * ** *** ****
     </div>
 
     <script src="script.js"></script>
-</body>
+  </body>
 </html>

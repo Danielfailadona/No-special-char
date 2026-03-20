@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aurum — Premium Template</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --gold-light: #f5e6b8;
+        --gold-mid: #e8cc80;
+        --gold-accent: #c9a84c;
+        --gold-dark: #9a7a2e;
+        --black: #0a0a0a;
+        --black-soft: #111111;
+        --black-card: #141414;
+        --off-white: #faf7f0;
+        --text-muted: #b8a87a;
+        --font-display: "Cormorant Garamond", serif;
+        --font-body: "Montserrat", sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: var(--off-white);
+        color: var(--black);
+        font-family: var(--font-body);
+        font-weight: 300;
+        overflow-x: hidden;
+      }
+
+      /* ─── NOISE OVERLAY ─────────────────────── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.4;
+      }
+
+      /* ─── NAV ───────────────────────────────── */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.6rem 4rem;
+        background: rgba(250, 247, 240, 0.85);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(201, 168, 76, 0.18);
+      }
+
+      .nav-logo {
+        font-family: var(--font-display);
+        font-size: 1.6rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        color: var(--black);
+        text-decoration: none;
+      }
+
+      .nav-logo span {
+        color: var(--gold-accent);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2.8rem;
+        list-style: none;
+      }
+
+      .nav-links a {
+        font-family: var(--font-body);
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--black);
+        position: relative;
+        transition: color 0.3s;
+      }
+
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 0;
+        height: 1px;
+        background: var(--gold-accent);
+        transition: width 0.3s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--gold-dark);
+      }
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .nav-cta {
+        font-family: var(--font-body);
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--black);
+        border: 1px solid var(--gold-accent);
+        padding: 0.65rem 1.6rem;
+        transition:
+          background 0.3s,
+          color 0.3s;
+      }
+
+      .nav-cta:hover {
+        background: var(--gold-accent);
+        color: var(--off-white);
+      }
+
+      /* ─── HERO ──────────────────────────────── */
+      .hero {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-left {
+        background: var(--black);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 8rem 5rem 8rem 7rem;
+        position: relative;
+        animation: fadeInLeft 1s ease both;
+      }
+
+      .hero-left::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 10%;
+        bottom: 10%;
+        width: 1px;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          var(--gold-accent),
+          transparent
+        );
+      }
+
+      .hero-eyebrow {
+        font-family: var(--font-body);
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--gold-mid);
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .hero-eyebrow::before {
+        content: "";
+        display: block;
+        width: 2.5rem;
+        height: 1px;
+        background: var(--gold-accent);
+      }
+
+      .hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(3rem, 5vw, 5.5rem);
+        font-weight: 300;
+        line-height: 1.08;
+        color: var(--off-white);
+        margin-bottom: 2rem;
+      }
+
+      .hero-title em {
+        font-style: italic;
+        color: var(--gold-light);
+      }
+
+      .hero-desc {
+        font-size: 0.82rem;
+        line-height: 1.85;
+        color: rgba(250, 247, 240, 0.55);
+        max-width: 28ch;
+        margin-bottom: 3rem;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 1rem;
+        font-family: var(--font-body);
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--black);
+        background: linear-gradient(
+          135deg,
+          var(--gold-mid),
+          var(--gold-accent)
+        );
+        padding: 1rem 2.4rem;
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+      }
+
+      .btn-primary:hover {
+        opacity: 0.85;
+        transform: translateX(4px);
+      }
+
+      .btn-primary .arrow {
+        font-size: 1rem;
+      }
+
+      .hero-stats {
+        display: flex;
+        gap: 3rem;
+        margin-top: 4rem;
+        padding-top: 2.5rem;
+        border-top: 1px solid rgba(201, 168, 76, 0.15);
+      }
+
+      .stat-num {
+        font-family: var(--font-display);
+        font-size: 2.2rem;
+        font-weight: 300;
+        color: var(--gold-light);
+        line-height: 1;
+      }
+
+      .stat-label {
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(250, 247, 240, 0.4);
+        margin-top: 0.4rem;
+      }
+
+      .hero-right {
+        background: var(--off-white);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeInRight 1.2s ease both;
+        overflow: hidden;
+      }
+
+      .hero-visual {
+        position: relative;
+        width: 380px;
+        height: 480px;
+      }
+
+      .hero-img-frame {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          145deg,
+          var(--gold-light) 0%,
+          var(--gold-mid) 50%,
+          var(--gold-accent) 100%
+        );
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-img-frame::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 18px,
+          rgba(255, 255, 255, 0.07) 18px,
+          rgba(255, 255, 255, 0.07) 19px
+        );
+      }
+
+      .hero-img-frame::after {
+        content: "A";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-size: 14rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.12);
+        letter-spacing: -0.05em;
+      }
+
+      .frame-border {
+        position: absolute;
+        top: -18px;
+        right: -18px;
+        width: 100%;
+        height: 100%;
+        border: 1px solid var(--gold-accent);
+        z-index: -1;
+      }
+
+      .frame-label {
+        position: absolute;
+        bottom: -3rem;
+        left: 0;
+        font-family: var(--font-display);
+        font-size: 0.75rem;
+        font-style: italic;
+        color: var(--gold-dark);
+        letter-spacing: 0.1em;
+      }
+
+      .hero-deco-line {
+        position: absolute;
+        bottom: 8rem;
+        right: 4rem;
+        width: 1px;
+        height: 120px;
+        background: linear-gradient(to bottom, var(--gold-accent), transparent);
+      }
+
+      .hero-deco-text {
+        position: absolute;
+        bottom: 4rem;
+        right: 3.4rem;
+        font-size: 0.6rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--gold-dark);
+        writing-mode: vertical-rl;
+      }
+
+      /* ─── SECTION SHARED ────────────────────── */
+      section {
+        padding: 7rem 7rem;
+      }
+
+      .section-label {
+        font-family: var(--font-body);
+        font-size: 0.62rem;
+        font-weight: 500;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--gold-accent);
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .section-label::before {
+        content: "";
+        display: block;
+        width: 2rem;
+        height: 1px;
+        background: var(--gold-accent);
+      }
+
+      .section-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.4rem, 3.5vw, 4rem);
+        font-weight: 300;
+        line-height: 1.1;
+        color: var(--black);
+      }
+
+      .section-title em {
+        font-style: italic;
+        color: var(--gold-dark);
+      }
+
+      /* ─── FEATURES ──────────────────────────── */
+      .features {
+        background: var(--black);
+        color: var(--off-white);
+      }
+
+      .features-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 5rem;
+        padding-bottom: 3rem;
+        border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+      }
+
+      .features-header .section-title {
+        color: var(--off-white);
+      }
+      .features-header .section-title em {
+        color: var(--gold-light);
+      }
+
+      .features-tagline {
+        font-size: 0.78rem;
+        line-height: 1.8;
+        color: rgba(250, 247, 240, 0.45);
+        max-width: 28ch;
+        text-align: right;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+      }
+
+      .feature-card {
+        padding: 3rem;
+        border: 1px solid rgba(201, 168, 76, 0.1);
+        border-collapse: collapse;
+        position: relative;
+        transition: background 0.4s;
+      }
+
+      .feature-card:hover {
+        background: rgba(201, 168, 76, 0.04);
+      }
+
+      .feature-card:hover .feature-num {
+        color: var(--gold-mid);
+      }
+
+      .feature-num {
+        font-family: var(--font-display);
+        font-size: 3.5rem;
+        font-weight: 300;
+        color: rgba(201, 168, 76, 0.18);
+        line-height: 1;
+        margin-bottom: 1.5rem;
+        transition: color 0.4s;
+      }
+
+      .feature-icon {
+        width: 2.4rem;
+        height: 2.4rem;
+        margin-bottom: 1.8rem;
+        border: 1px solid rgba(201, 168, 76, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gold-accent);
+        font-size: 0.9rem;
+      }
+
+      .feature-name {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 400;
+        color: var(--off-white);
+        margin-bottom: 1rem;
+      }
+
+      .feature-desc {
+        font-size: 0.75rem;
+        line-height: 1.85;
+        color: rgba(250, 247, 240, 0.45);
+      }
+
+      /* ─── MARQUEE ───────────────────────────── */
+      .marquee-section {
+        background: var(--gold-accent);
+        padding: 1.4rem 0;
+        overflow: hidden;
+      }
+
+      .marquee-track {
+        display: flex;
+        gap: 0;
+        animation: marquee 20s linear infinite;
+        white-space: nowrap;
+      }
+
+      .marquee-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 2rem;
+        padding: 0 2.5rem;
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 300;
+        font-style: italic;
+        color: var(--black);
+        letter-spacing: 0.05em;
+      }
+
+      .marquee-dot {
+        width: 4px;
+        height: 4px;
+        background: rgba(10, 10, 10, 0.4);
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* ─── PRICING ───────────────────────────── */
+      .pricing {
+        background: var(--off-white);
+      }
+
+      .pricing-top {
+        display: flex;
+        gap: 2rem;
+        align-items: flex-end;
+        margin-bottom: 4rem;
+      }
+
+      .pricing-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+      }
+
+      .price-card {
+        border: 1px solid rgba(201, 168, 76, 0.25);
+        padding: 3rem 2.5rem;
+        position: relative;
+        transition:
+          border-color 0.3s,
+          transform 0.3s;
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .price-card:hover {
+        border-color: var(--gold-accent);
+        transform: translateY(-6px);
+      }
+
+      .price-card.featured {
+        background: var(--black);
+        border-color: var(--gold-accent);
+      }
+
+      .price-card.featured .price-name,
+      .price-card.featured .price-amount,
+      .price-card.featured .price-feature {
+        color: var(--off-white);
+      }
+
+      .price-card.featured .price-period,
+      .price-card.featured .price-desc {
+        color: rgba(250, 247, 240, 0.45);
+      }
+
+      .price-badge {
+        position: absolute;
+        top: -1px;
+        right: 2rem;
+        background: var(--gold-accent);
+        color: var(--black);
+        font-size: 0.6rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        padding: 0.3rem 0.9rem;
+      }
+
+      .price-name {
+        font-family: var(--font-body);
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--gold-accent);
+        margin-bottom: 2rem;
+      }
+
+      .price-amount {
+        font-family: var(--font-display);
+        font-size: 4rem;
+        font-weight: 300;
+        color: var(--black);
+        line-height: 1;
+        margin-bottom: 0.3rem;
+      }
+
+      .price-period {
+        font-size: 0.7rem;
+        color: rgba(10, 10, 10, 0.4);
+        letter-spacing: 0.1em;
+        margin-bottom: 2rem;
+      }
+
+      .price-divider {
+        height: 1px;
+        background: rgba(201, 168, 76, 0.2);
+        margin: 2rem 0;
+      }
+
+      .price-features {
+        list-style: none;
+      }
+
+      .price-feature {
+        font-size: 0.74rem;
+        color: rgba(10, 10, 10, 0.7);
+        padding: 0.55rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+
+      .price-feature::before {
+        content: "—";
+        color: var(--gold-accent);
+        font-size: 0.65rem;
+      }
+
+      .price-desc {
+        font-size: 0.72rem;
+        color: rgba(10, 10, 10, 0.45);
+        line-height: 1.7;
+        margin-bottom: 2.5rem;
+      }
+
+      .btn-outline {
+        display: inline-block;
+        width: 100%;
+        text-align: center;
+        font-family: var(--font-body);
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--black);
+        border: 1px solid rgba(201, 168, 76, 0.4);
+        padding: 0.9rem 1.5rem;
+        margin-top: 2rem;
+        transition:
+          background 0.3s,
+          color 0.3s,
+          border-color 0.3s;
+      }
+
+      .btn-outline:hover,
+      .price-card.featured .btn-outline {
+        background: var(--gold-accent);
+        color: var(--black);
+        border-color: var(--gold-accent);
+      }
+
+      .price-card.featured .btn-outline:hover {
+        background: var(--gold-mid);
+        border-color: var(--gold-mid);
+      }
+
+      /* ─── TESTIMONIALS ──────────────────────── */
+      .testimonials {
+        background: var(--black-soft);
+        color: var(--off-white);
+      }
+
+      .testimonials-inner {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 6rem;
+        align-items: start;
+      }
+
+      .testi-left {
+        padding-top: 1rem;
+      }
+
+      .testi-subtitle {
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: rgba(250, 247, 240, 0.45);
+        margin-top: 1.5rem;
+      }
+
+      .testimonials-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+
+      .testi-card {
+        border: 1px solid rgba(201, 168, 76, 0.12);
+        padding: 2.5rem;
+        transition: border-color 0.3s;
+      }
+
+      .testi-card:hover {
+        border-color: rgba(201, 168, 76, 0.35);
+      }
+
+      .testi-quote {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-style: italic;
+        font-weight: 300;
+        line-height: 1.6;
+        color: var(--gold-light);
+        margin-bottom: 2rem;
+      }
+
+      .testi-marks {
+        font-family: var(--font-display);
+        font-size: 3rem;
+        line-height: 0;
+        color: var(--gold-accent);
+        opacity: 0.4;
+        margin-bottom: 0.5rem;
+        display: block;
+      }
+
+      .testi-author {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .testi-avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: linear-gradient(
+          135deg,
+          var(--gold-mid),
+          var(--gold-accent)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--black);
+      }
+
+      .testi-name {
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        color: var(--off-white);
+      }
+
+      .testi-role {
+        font-size: 0.63rem;
+        color: rgba(250, 247, 240, 0.4);
+        margin-top: 0.2rem;
+        letter-spacing: 0.08em;
+      }
+
+      /* ─── CTA STRIP ─────────────────────────── */
+      .cta-strip {
+        background: linear-gradient(
+          135deg,
+          var(--gold-mid) 0%,
+          var(--gold-accent) 50%,
+          var(--gold-dark) 100%
+        );
+        padding: 5rem 7rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 3rem;
+      }
+
+      .cta-strip h2 {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 3vw, 3.2rem);
+        font-weight: 300;
+        color: var(--black);
+        line-height: 1.15;
+      }
+
+      .cta-strip h2 em {
+        font-style: italic;
+      }
+
+      .btn-dark {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        font-family: var(--font-body);
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--off-white);
+        background: var(--black);
+        padding: 1.1rem 2.8rem;
+        transition: background 0.3s;
+      }
+
+      .btn-dark:hover {
+        background: var(--black-soft);
+      }
+
+      /* ─── FOOTER ────────────────────────────── */
+      footer {
+        background: var(--black);
+        padding: 5rem 7rem 3rem;
+        border-top: 1px solid rgba(201, 168, 76, 0.1);
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 4rem;
+        margin-bottom: 4rem;
+      }
+
+      .footer-brand {
+        font-family: var(--font-display);
+        font-size: 1.8rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: var(--off-white);
+        margin-bottom: 1.2rem;
+      }
+
+      .footer-brand span {
+        color: var(--gold-accent);
+      }
+
+      .footer-about {
+        font-size: 0.73rem;
+        line-height: 1.85;
+        color: rgba(250, 247, 240, 0.4);
+        max-width: 24ch;
+      }
+
+      .footer-col h4 {
+        font-family: var(--font-body);
+        font-size: 0.62rem;
+        font-weight: 500;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--gold-mid);
+        margin-bottom: 1.8rem;
+      }
+
+      .footer-col ul {
+        list-style: none;
+      }
+
+      .footer-col li {
+        margin-bottom: 0.8rem;
+      }
+
+      .footer-col a {
+        font-size: 0.73rem;
+        color: rgba(250, 247, 240, 0.4);
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+
+      .footer-col a:hover {
+        color: var(--gold-light);
+      }
+
+      .footer-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 2.5rem;
+        border-top: 1px solid rgba(201, 168, 76, 0.08);
+      }
+
+      .footer-copy {
+        font-size: 0.65rem;
+        color: rgba(250, 247, 240, 0.25);
+        letter-spacing: 0.1em;
+      }
+
+      .footer-socials {
+        display: flex;
+        gap: 1.5rem;
+      }
+
+      .footer-socials a {
+        width: 2rem;
+        height: 2rem;
+        border: 1px solid rgba(201, 168, 76, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(250, 247, 240, 0.4);
+        font-size: 0.7rem;
+        text-decoration: none;
+        transition:
+          border-color 0.3s,
+          color 0.3s;
+      }
+
+      .footer-socials a:hover {
+        border-color: var(--gold-accent);
+        color: var(--gold-light);
+      }
+
+      /* ─── DECORATIVE ELEMENTS ───────────────── */
+      .gold-line {
+        display: block;
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          var(--gold-accent),
+          transparent
+        );
+        margin: 0 auto;
+      }
+
+      /* ─── ANIMATIONS ────────────────────────── */
+      @keyframes fadeInLeft {
+        from {
+          opacity: 0;
+          transform: translateX(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes fadeInRight {
+        from {
+          opacity: 0;
+          transform: translateX(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes marquee {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* ─── RESPONSIVE ────────────────────────── */
+      @media (max-width: 1024px) {
+        nav {
+          padding: 1.4rem 2.5rem;
+        }
+        .nav-links {
+          display: none;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .hero-left {
+          padding: 8rem 3rem 5rem;
+        }
+        .hero-right {
+          min-height: 50vh;
+        }
+        section {
+          padding: 5rem 2.5rem;
+        }
+        .features-grid,
+        .pricing-cards,
+        .testimonials-grid {
+          grid-template-columns: 1fr;
+        }
+        .testimonials-inner {
+          grid-template-columns: 1fr;
+          gap: 3rem;
+        }
+        .cta-strip {
+          flex-direction: column;
+          padding: 4rem 2.5rem;
+          text-align: center;
+        }
+        footer {
+          padding: 4rem 2.5rem 2rem;
+        }
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 2.5rem;
+        }
+        .footer-bottom {
+          flex-direction: column;
+          gap: 1.5rem;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── NAV ── -->
+    <nav>
+      <a class="nav-logo" href="#">AUR<span>U</span>M</a>
+      <ul class="nav-links">
+        <li><a href="#">Collection</a></li>
+        <li><a href="#">Heritage</a></li>
+        <li><a href="#">Services</a></li>
+        <li><a href="#">About</a></li>
+      </ul>
+      <a class="nav-cta" href="#">Reserve</a>
+    </nav>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+      <div class="hero-left">
+        <p class="hero-eyebrow">Est. MMXXIV — Luxury Redefined</p>
+        <h1 class="hero-title">
+          The Art of<br />
+          <em>Refined</em><br />
+          Living
+        </h1>
+        <p class="hero-desc">
+          Where timeless craftsmanship meets contemporary vision. Each detail
+          considered. Every moment elevated.
+        </p>
+        <a class="btn-primary" href="#">
+          Explore Collection
+          <span class="arrow">→</span>
+        </a>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-num">24k</div>
+            <div class="stat-label">Gold Standard</div>
+          </div>
+          <div>
+            <div class="stat-num">150+</div>
+            <div class="stat-label">Bespoke Pieces</div>
+          </div>
+          <div>
+            <div class="stat-num">12</div>
+            <div class="stat-label">Years Heritage</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-visual">
+          <div class="hero-img-frame"></div>
+          <div class="frame-border"></div>
+          <p class="frame-label">The Aurum Collection, 2024</p>
+        </div>
+        <div class="hero-deco-line"></div>
+        <p class="hero-deco-text">Scroll to explore</p>
+      </div>
+    </section>
+
+    <!-- ── MARQUEE ── -->
+    <div class="marquee-section" aria-hidden="true">
+      <div class="marquee-track">
+        <span class="marquee-item"
+          >Craftsmanship <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Elegance <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Heritage <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Prestige <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Exclusivity <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Artistry <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Refinement <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Luxury <span class="marquee-dot"></span
+        ></span>
+        <!-- Duplicate for seamless loop -->
+        <span class="marquee-item"
+          >Craftsmanship <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Elegance <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Heritage <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Prestige <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Exclusivity <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Artistry <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Refinement <span class="marquee-dot"></span
+        ></span>
+        <span class="marquee-item"
+          >Luxury <span class="marquee-dot"></span
+        ></span>
+      </div>
+    </div>
+
+    <!-- ── FEATURES ── -->
+    <section class="features">
+      <div class="features-header">
+        <div>
+          <p class="section-label">Our Pillars</p>
+          <h2 class="section-title">Why Aurum<br /><em>Endures</em></h2>
+        </div>
+        <p class="features-tagline">
+          Three decades of uncompromising standards, distilled into every
+          creation we make.
+        </p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-num">01</div>
+          <div class="feature-icon">◈</div>
+          <h3 class="feature-name">Provenance</h3>
+          <p class="feature-desc">
+            Every material is sourced with obsessive care, traced to its origin,
+            chosen for its character and longevity.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-num">02</div>
+          <div class="feature-icon">⟡</div>
+          <h3 class="feature-name">Atelier</h3>
+          <p class="feature-desc">
+            Master artisans with generational knowledge shape each piece by
+            hand, never by machine alone.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-num">03</div>
+          <div class="feature-icon">◇</div>
+          <h3 class="feature-name">Legacy</h3>
+          <p class="feature-desc">
+            Designed to be inherited. Every piece is accompanied by a
+            certificate of authenticity and lifetime care.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PRICING ── -->
+    <section class="pricing">
+      <div class="pricing-top">
+        <div>
+          <p class="section-label">Membership</p>
+          <h2 class="section-title">Choose Your<br /><em>Experience</em></h2>
+        </div>
+      </div>
+      <div class="pricing-cards">
+        <div class="price-card">
+          <p class="price-name">Argent</p>
+          <div class="price-amount">$49</div>
+          <p class="price-period">per month</p>
+          <p class="price-desc">
+            For those beginning their journey with curated luxury essentials.
+          </p>
+          <div class="price-divider"></div>
+          <ul class="price-features">
+            <li class="price-feature">Monthly curated selection</li>
+            <li class="price-feature">Digital catalogue access</li>
+            <li class="price-feature">Member-only events (virtual)</li>
+            <li class="price-feature">Standard care support</li>
+          </ul>
+          <a class="btn-outline" href="#">Begin Journey</a>
+        </div>
+        <div class="price-card featured">
+          <p class="price-badge">Most Popular</p>
+          <p class="price-name">Aurum</p>
+          <div class="price-amount">$149</div>
+          <p class="price-period">per month</p>
+          <p class="price-desc">
+            The full Aurum experience — every detail attended to with
+            white-glove precision.
+          </p>
+          <div
+            class="price-divider"
+            style="background: rgba(201, 168, 76, 0.2)"
+          ></div>
+          <ul class="price-features">
+            <li class="price-feature">Priority bespoke access</li>
+            <li class="price-feature">Private atelier visits</li>
+            <li class="price-feature">Concierge service 24/7</li>
+            <li class="price-feature">Complimentary alterations</li>
+            <li class="price-feature">Annual heritage gift</li>
+          </ul>
+          <a class="btn-outline" href="#">Elevate Experience</a>
+        </div>
+        <div class="price-card">
+          <p class="price-name">Obsidian</p>
+          <div class="price-amount">$399</div>
+          <p class="price-period">per month</p>
+          <p class="price-desc">
+            For discerning collectors who demand nothing less than absolute
+            exclusivity.
+          </p>
+          <div class="price-divider"></div>
+          <ul class="price-features">
+            <li class="price-feature">Unlimited commissions</li>
+            <li class="price-feature">Private curator relationship</li>
+            <li class="price-feature">Global event invitations</li>
+            <li class="price-feature">First access to new collections</li>
+          </ul>
+          <a class="btn-outline" href="#">Inquire</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TESTIMONIALS ── -->
+    <section class="testimonials">
+      <div class="testimonials-inner">
+        <div class="testi-left">
+          <p class="section-label" style="color: var(--gold-mid)">Voices</p>
+          <h2 class="section-title" style="color: var(--off-white)">
+            Words from<br /><em style="color: var(--gold-light)"
+              >Those Who Know</em
+            >
+          </h2>
+          <p class="testi-subtitle">
+            Our clients speak not of purchases, but of transformations — the
+            moment they realised they had found something enduring.
+          </p>
+        </div>
+        <div class="testimonials-grid">
+          <div class="testi-card">
+            <span class="testi-marks">"</span>
+            <p class="testi-quote">
+              Aurum didn't sell me a piece — they introduced me to a philosophy.
+              One I carry with me everywhere now.
+            </p>
+            <div class="testi-author">
+              <div class="testi-avatar">M</div>
+              <div>
+                <div class="testi-name">Marina Voss</div>
+                <div class="testi-role">Art Collector, Vienna</div>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <span class="testi-marks">"</span>
+            <p class="testi-quote">
+              In a world of noise, Aurum is silence. Perfect, considered,
+              absolute silence.
+            </p>
+            <div class="testi-author">
+              <div class="testi-avatar">R</div>
+              <div>
+                <div class="testi-name">Rafael Okonkwo</div>
+                <div class="testi-role">Architect, Lagos</div>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <span class="testi-marks">"</span>
+            <p class="testi-quote">
+              The craftsmanship alone is worth every penny. But it's the
+              attention to detail that makes it irreplaceable.
+            </p>
+            <div class="testi-author">
+              <div class="testi-avatar">S</div>
+              <div>
+                <div class="testi-name">Sophia Chen</div>
+                <div class="testi-role">Director, Hong Kong</div>
+              </div>
+            </div>
+          </div>
+          <div class="testi-card">
+            <span class="testi-marks">"</span>
+            <p class="testi-quote">
+              Years later, the piece looks exactly as it did on day one. That is
+              the mark of true luxury.
+            </p>
+            <div class="testi-author">
+              <div class="testi-avatar">T</div>
+              <div>
+                <div class="testi-name">Thomas Rémy</div>
+                <div class="testi-role">Investor, Paris</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CTA STRIP ── -->
+    <div class="cta-strip">
+      <h2>Begin your <em>Aurum</em><br />journey today.</h2>
+      <a class="btn-dark" href="#"> Request Private Consultation → </a>
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">AUR<span>U</span>M</div>
+          <p class="footer-about">
+            Where timeless craftsmanship meets contemporary vision. Established
+            for those who seek the extraordinary.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Collection</h4>
+          <ul>
+            <li><a href="#">Jewellery</a></li>
+            <li><a href="#">Timepieces</a></li>
+            <li><a href="#">Objects</a></li>
+            <li><a href="#">Archive</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">Heritage</a></li>
+            <li><a href="#">Atelier</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="#">hello@aurum.co</a></li>
+            <li><a href="#">+1 212 000 0000</a></li>
+            <li><a href="#">Geneva · Tokyo · NYC</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2024 Aurum. All rights reserved.</p>
+        <div class="footer-socials">
+          <a href="#" aria-label="Instagram">IG</a>
+          <a href="#" aria-label="LinkedIn">LI</a>
+          <a href="#" aria-label="Pinterest">PT</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

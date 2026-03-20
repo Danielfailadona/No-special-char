@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEXUS — Futuristic Template</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --orange:       #ff5500;
+      --orange-mid:   #ff4400;
+      --orange-glow:  #ff7733;
+      --gold:         #ff6622;
+      --gold-bright:  #ff8844;
+      --amber:        #ff6600;
+      --black:        #000000;
+      --black-deep:   #020202;
+      --black-panel:  #080808;
+      --black-card:   #0e0e0e;
+      --black-border: #181818;
+      --text-dim:     rgba(255,255,255,0.35);
+      --text-mid:     rgba(255,255,255,0.6);
+      --text-bright:  rgba(255,255,255,0.92);
+      --font-hud:     'Orbitron', sans-serif;
+      --font-body:    'Rajdhani', sans-serif;
+      --font-mono:    'Share Tech Mono', monospace;
+      --glow-orange:  0 0 12px rgba(255,85,0,0.9), 0 0 40px rgba(255,85,0,0.5), 0 0 80px rgba(255,85,0,0.2);
+      --glow-gold:    0 0 12px rgba(255,102,34,0.9), 0 0 40px rgba(255,102,34,0.5), 0 0 80px rgba(255,102,34,0.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black-deep);
+      color: var(--text-bright);
+      font-family: var(--font-body);
+      font-weight: 400;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--orange);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s, background 0.2s;
+      box-shadow: var(--glow-orange);
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,85,0,0.85);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.2s, height 0.2s, border-color 0.2s;
+    }
+
+    /* ── SCAN LINE OVERLAY ── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* ── GRID BG ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,85,0,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,85,0,0.07) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4rem;
+      height: 70px;
+      background: rgba(0,0,0,0.85);
+      border-bottom: 1px solid rgba(255,85,0,0.35);
+      backdrop-filter: blur(20px);
+    }
+
+    nav::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--orange), var(--gold), transparent);
+      animation: scanH 4s linear infinite;
+    }
+
+    @keyframes scanH {
+      0%   { opacity: 0.3; }
+      50%  { opacity: 1; }
+      100% { opacity: 0.3; }
+    }
+
+    .nav-logo {
+      font-family: var(--font-hud);
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      text-decoration: none;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nav-logo-icon {
+      width: 28px; height: 28px;
+      border: 2px solid var(--orange);
+      transform: rotate(45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--glow-orange);
+    }
+
+    .nav-logo-icon::after {
+      content: '';
+      width: 8px; height: 8px;
+      background: var(--orange);
+      box-shadow: var(--glow-orange);
+    }
+
+    .nav-logo span { color: var(--orange); }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .nav-link {
+      font-family: var(--font-hud);
+      font-size: 0.55rem;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text-dim);
+      padding: 0.5rem 1.2rem;
+      border: 1px solid transparent;
+      transition: color 0.3s, border-color 0.3s, text-shadow 0.3s;
+      position: relative;
+    }
+
+    .nav-link:hover {
+      color: var(--orange-glow);
+      border-color: rgba(255,85,0,0.45);
+      text-shadow: 0 0 12px rgba(255,85,0,1);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .nav-status {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--orange);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      background: var(--orange);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+      box-shadow: var(--glow-orange);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .btn-nav {
+      font-family: var(--font-hud);
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--black);
+      background: var(--orange);
+      padding: 0.6rem 1.5rem;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: background 0.3s, box-shadow 0.3s;
+      box-shadow: var(--glow-orange);
+    }
+
+    .btn-nav:hover {
+      background: var(--gold);
+      box-shadow: var(--glow-gold);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      padding: 9rem 5rem 5rem 7rem;
+      overflow: hidden;
+    }
+
+    /* Diagonal slash */
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -10%; right: -5%;
+      width: 55%;
+      height: 130%;
+      background: linear-gradient(135deg, transparent 30%, rgba(255,85,0,0.07) 50%, rgba(255,85,0,0.5) 70%, transparent 90%);
+      transform: skewX(-8deg);
+      pointer-events: none;
+    }
+
+    /* Orange orb glow */
+    .hero-orb {
+      position: absolute;
+      top: 20%; right: 15%;
+      width: 620px; height: 620px;
+      background: radial-gradient(circle, rgba(255,85,0,0.28) 0%, rgba(255,60,0,0.14) 35%, rgba(255,30,0,0.05) 65%, transparent 80%);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: orbPulse 5s ease-in-out infinite;
+      filter: blur(4px);
+    }
+
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50%       { transform: scale(1.1); opacity: 1; }
+    }
+
+    .hero-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--orange);
+      letter-spacing: 0.2em;
+      margin-bottom: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-tag::before {
+      content: '//';
+      color: rgba(255,85,0,0.65);
+    }
+
+    .tag-bracket {
+      color: rgba(255,85,0,0.55);
+    }
+
+    .hero-title {
+      font-family: var(--font-hud);
+      font-size: clamp(3.5rem, 7vw, 8rem);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      color: var(--text-bright);
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.9s 0.1s ease both;
+    }
+
+    .hero-title .line-orange {
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--orange);
+      display: block;
+      text-shadow: none;
+      filter: drop-shadow(0 0 16px rgba(255,85,0,1)) drop-shadow(0 0 50px rgba(255,50,0,0.55));
+    }
+
+    .hero-title .line-filled {
+      display: block;
+      background: linear-gradient(90deg, #ff8844, #ff4400, #ff6622);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 30px rgba(255,85,0,0.6));
+    }
+
+    .hero-sub {
+      font-family: var(--font-body);
+      font-size: 1.1rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--text-mid);
+      max-width: 44ch;
+      margin-bottom: 3.5rem;
+      letter-spacing: 0.04em;
+      animation: fadeUp 1s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      font-family: var(--font-hud);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+      background: linear-gradient(90deg, #ff3300, #ff7733, #ff4400);
+      background-size: 200% 100%;
+      padding: 1.1rem 2.8rem;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      box-shadow: 0 0 16px rgba(255,85,0,0.9), 0 0 50px rgba(255,60,0,0.4);
+      transition: box-shadow 0.3s, filter 0.3s, background-position 0.5s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%;
+      height: 100%;
+      background: rgba(255,255,255,0.3);
+      transform: skewX(-20deg);
+      transition: left 0.5s;
+    }
+
+    .btn-primary:hover::before { left: 160%; }
+    .btn-primary:hover { filter: brightness(1.2); box-shadow: 0 0 28px rgba(255,85,0,1), 0 0 80px rgba(255,60,0,0.6); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-family: var(--font-hud);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--orange-glow);
+      border: 1px solid rgba(255,85,0,0.6);
+      padding: 1.1rem 2.2rem;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: border-color 0.3s, color 0.3s, box-shadow 0.3s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--orange);
+      color: var(--gold-bright);
+      box-shadow: inset 0 0 20px rgba(255,85,0,0.14), var(--glow-orange);
+    }
+
+    .hero-metrics {
+      display: flex;
+      gap: 0;
+      margin-top: 5rem;
+      border-top: 1px solid rgba(255,85,0,0.22);
+      animation: fadeUp 1s 0.4s ease both;
+    }
+
+    .metric {
+      flex: 1;
+      padding: 2rem 0;
+      border-right: 1px solid rgba(255,85,0,0.18);
+      padding-right: 3rem;
+      padding-left: 1rem;
+    }
+
+    .metric:first-child { padding-left: 0; }
+    .metric:last-child { border-right: none; }
+
+    .metric-val {
+      font-family: var(--font-hud);
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--orange);
+      line-height: 1;
+      text-shadow: 0 0 14px rgba(255,85,0,1), 0 0 40px rgba(255,60,0,0.6), 0 0 80px rgba(255,40,0,0.25);
+    }
+
+    .metric-val span {
+      font-size: 1.2rem;
+      color: #ff7733;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+
+    /* ── HUD CORNER DECORATIONS ── */
+    .hud-corner {
+      position: absolute;
+      width: 40px; height: 40px;
+      pointer-events: none;
+    }
+
+    .hud-corner.tl { top: 8rem; left: 4rem; border-top: 2px solid var(--orange); border-left: 2px solid var(--orange); }
+    .hud-corner.tr { top: 8rem; right: 4rem; border-top: 2px solid rgba(255,85,0,0.65); border-right: 2px solid rgba(255,85,0,0.65); }
+    .hud-corner.bl { bottom: 4rem; left: 4rem; border-bottom: 2px solid rgba(255,85,0,0.65); border-left: 2px solid rgba(255,85,0,0.65); }
+    .hud-corner.br { bottom: 4rem; right: 4rem; border-bottom: 2px solid var(--orange); border-right: 2px solid var(--orange); }
+
+    /* RIGHT SIDE HERO VISUAL */
+    .hero-visual-right {
+      position: absolute;
+      right: 6rem; top: 50%;
+      transform: translateY(-50%);
+      width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .hud-panel {
+      background: rgba(255,85,0,0.07);
+      border: 1px solid rgba(255,85,0,0.32);
+      padding: 1.5rem;
+      position: relative;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+
+    .hud-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 16px; height: 16px;
+      border-bottom: 1px solid rgba(255,85,0,0.65);
+      border-left: 1px solid rgba(255,85,0,0.65);
+    }
+
+    .hud-panel-label {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      color: var(--orange);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      opacity: 0.7;
+    }
+
+    .hud-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .hud-bar-name {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-mid);
+      width: 70px;
+      flex-shrink: 0;
+    }
+
+    .hud-bar-track {
+      flex: 1;
+      height: 3px;
+      background: rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff3300, #ff7733);
+      box-shadow: 0 0 10px rgba(255,80,0,1), 0 0 22px rgba(255,80,0,0.7);
+      animation: barLoad 1.5s ease both;
+    }
+
+    @keyframes barLoad {
+      from { width: 0 !important; }
+    }
+
+    .hud-bar-val {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--gold);
+      width: 30px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .hud-ring-wrap {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .hud-ring {
+      width: 72px; height: 72px;
+      position: relative;
+    }
+
+    .hud-ring svg {
+      width: 100%; height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .hud-ring-bg { fill: none; stroke: rgba(255,85,0,0.18); stroke-width: 3; }
+    .hud-ring-prog {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 175;
+      stroke-dashoffset: 44;
+      filter: drop-shadow(0 0 6px rgba(255,85,0,1)) drop-shadow(0 0 14px rgba(255,60,0,0.8));
+      animation: ringLoad 1.8s ease both;
+    }
+
+    @keyframes ringLoad {
+      from { stroke-dashoffset: 175; }
+    }
+
+    .hud-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-hud);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--orange);
+    }
+
+    .hud-ring-info { flex: 1; }
+
+    .hud-ring-title {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-mid);
+      margin-bottom: 0.4rem;
+    }
+
+    .hud-ring-sub {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── TICKER ── */
+    .ticker {
+      background: var(--black);
+      border-top: 1px solid rgba(255,85,0,0.35);
+      border-bottom: 1px solid rgba(255,85,0,0.35);
+      padding: 0.7rem 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ticker::before, .ticker::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 6rem;
+      z-index: 2;
+    }
+
+    .ticker::before { left: 0; background: linear-gradient(to right, var(--black), transparent); }
+    .ticker::after  { right: 0; background: linear-gradient(to left, var(--black), transparent); }
+
+    .ticker-inner {
+      display: flex;
+      animation: tickerMove 25s linear infinite;
+      white-space: nowrap;
+    }
+
+    @keyframes tickerMove {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+    }
+
+    .ticker-item .t-name { color: var(--orange); }
+    .ticker-item .t-up   { color: #00ff88; }
+    .ticker-item .t-down { color: #ff4466; }
+    .ticker-sep { color: rgba(255,85,0,0.35); }
+
+    /* ── SERVICES ── */
+    .services {
+      padding: 8rem 7rem;
+      position: relative;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: end;
+      margin-bottom: 5rem;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--orange);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .section-eyebrow::before { content: '[ '; }
+    .section-eyebrow::after  { content: ' ]'; }
+
+    .section-title {
+      font-family: var(--font-hud);
+      font-size: clamp(2rem, 3.5vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: var(--text-bright);
+    }
+
+    .section-title .accent {
+      color: var(--orange);
+      text-shadow: 0 0 16px rgba(255,85,0,1), 0 0 50px rgba(255,60,0,0.55), 0 0 100px rgba(255,40,0,0.2);
+    }
+
+    .section-desc {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--text-mid);
+      letter-spacing: 0.03em;
+    }
+
+    .section-desc .mono-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--gold);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,85,0,0.14);
+    }
+
+    .service-card {
+      background: var(--black-deep);
+      padding: 3rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--orange), transparent);
+      transform: scaleX(0);
+      transition: transform 0.4s;
+    }
+
+    .service-card:hover { background: rgba(255,85,0,0.06); }
+    .service-card:hover::before { transform: scaleX(1); }
+
+    .service-card:hover .service-num { color: var(--orange); }
+    .service-card:hover .service-icon-box { border-color: var(--orange); box-shadow: var(--glow-orange); }
+
+    .service-num {
+      font-family: var(--font-hud);
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: rgba(255,85,0,0.45);
+      margin-bottom: 2rem;
+      transition: color 0.3s;
+    }
+
+    .service-icon-box {
+      width: 48px; height: 48px;
+      border: 1px solid rgba(255,85,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2rem;
+      font-size: 1.2rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    }
+
+    .service-name {
+      font-family: var(--font-hud);
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-bright);
+      margin-bottom: 1rem;
+    }
+
+    .service-desc {
+      font-size: 0.88rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--text-dim);
+      letter-spacing: 0.03em;
+      margin-bottom: 2rem;
+    }
+
+    .service-link {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--orange);
+      text-decoration: none;
+      letter-spacing: 0.2em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: gap 0.3s, color 0.3s;
+    }
+
+    .service-link:hover { gap: 1rem; color: var(--gold-bright); }
+
+    /* ── SPECS / STATS ── */
+    .specs {
+      padding: 6rem 7rem;
+      background: var(--black-panel);
+      border-top: 1px solid rgba(255,85,0,0.18);
+      border-bottom: 1px solid rgba(255,85,0,0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .specs::before {
+      content: 'NEXUS';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-hud);
+      font-size: 20rem;
+      font-weight: 900;
+      color: rgba(255,106,0,0.02);
+      letter-spacing: 0.1em;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      position: relative;
+    }
+
+    .spec-item {
+      padding: 3rem 2.5rem;
+      border-right: 1px solid rgba(255,85,0,0.18);
+      text-align: center;
+      position: relative;
+    }
+
+    .spec-item:last-child { border-right: none; }
+
+    .spec-num {
+      font-family: var(--font-hud);
+      font-size: 3.8rem;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, #ff8844, #ff3300);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      filter: drop-shadow(0 0 18px rgba(255,85,0,1)) drop-shadow(0 0 50px rgba(255,60,0,0.5));
+    }
+
+    .spec-unit {
+      font-family: var(--font-hud);
+      font-size: 1.5rem;
+    }
+
+    .spec-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    /* ── PRICING ── */
+    .pricing {
+      padding: 8rem 7rem;
+      position: relative;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .price-card {
+      background: var(--black-card);
+      border: 1px solid rgba(255,85,0,0.22);
+      padding: 3rem 2.5rem;
+      position: relative;
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+      transition: border-color 0.3s, transform 0.4s;
+    }
+
+    .price-card::before,
+    .price-card::after {
+      content: '';
+      position: absolute;
+    }
+
+    .price-card::before {
+      top: 0; right: 0;
+      width: 20px; height: 20px;
+      border-bottom: 1px solid rgba(255,85,0,0.55);
+      border-left: 1px solid rgba(255,85,0,0.55);
+    }
+
+    .price-card::after {
+      bottom: 0; left: 0;
+      width: 20px; height: 20px;
+      border-top: 1px solid rgba(255,85,0,0.55);
+      border-right: 1px solid rgba(255,85,0,0.55);
+    }
+
+    .price-card:hover {
+      border-color: rgba(255,85,0,0.6);
+      transform: translateY(-8px);
+    }
+
+    .price-card.featured {
+      border-color: var(--orange);
+      background: linear-gradient(145deg, rgba(255,85,0,0.1), rgba(255,85,0,0.5));
+      box-shadow: 0 0 60px rgba(255,85,0,0.18);
+    }
+
+    .price-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      padding: 0.3rem 1rem;
+      margin-bottom: 2rem;
+      clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    }
+
+    .price-tier {
+      font-family: var(--font-hud);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1.5rem;
+    }
+
+    .price-amount {
+      font-family: var(--font-hud);
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: var(--text-bright);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+
+    .price-amount sup {
+      font-size: 1.5rem;
+      vertical-align: super;
+      color: var(--orange);
+    }
+
+    .price-cycle {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      letter-spacing: 0.2em;
+      margin-bottom: 2.5rem;
+    }
+
+    .price-divider {
+      height: 1px;
+      background: rgba(255,85,0,0.22);
+      margin: 2rem 0;
+    }
+
+    .price-features { list-style: none; }
+
+    .price-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--text-mid);
+      padding: 0.55rem 0;
+      letter-spacing: 0.03em;
+    }
+
+    .price-feature::before {
+      content: '▸';
+      color: var(--orange);
+      font-size: 0.6rem;
+      margin-top: 0.2rem;
+      flex-shrink: 0;
+    }
+
+    .btn-price {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-family: var(--font-hud);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 1rem;
+      margin-top: 2.5rem;
+      transition: all 0.3s;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+
+    .btn-price-outline {
+      color: var(--orange-glow);
+      border: 1px solid rgba(255,85,0,0.55);
+    }
+
+    .btn-price-outline:hover {
+      background: rgba(255,85,0,0.14);
+      border-color: var(--orange);
+    }
+
+    .btn-price-filled {
+      color: var(--black);
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      box-shadow: var(--glow-orange);
+    }
+
+    .btn-price-filled:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 40px rgba(255,85,0,0.9);
+    }
+
+    /* ── TIMELINE ── */
+    .timeline {
+      padding: 8rem 7rem;
+      background: var(--black-panel);
+      border-top: 1px solid rgba(255,85,0,0.14);
+    }
+
+    .timeline-track {
+      position: relative;
+      margin-top: 5rem;
+    }
+
+    .timeline-track::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--orange), var(--gold), transparent);
+      transform: translateX(-50%);
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 1fr 60px 1fr;
+      gap: 2rem;
+      align-items: center;
+      margin-bottom: 4rem;
+    }
+
+    .timeline-item:nth-child(odd) .t-content { grid-column: 1; text-align: right; }
+    .timeline-item:nth-child(odd) .t-dot     { grid-column: 2; }
+    .timeline-item:nth-child(odd) .t-empty   { grid-column: 3; }
+
+    .timeline-item:nth-child(even) .t-empty   { grid-column: 1; }
+    .timeline-item:nth-child(even) .t-dot     { grid-column: 2; }
+    .timeline-item:nth-child(even) .t-content { grid-column: 3; text-align: left; }
+
+    .t-dot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .t-dot-inner {
+      width: 16px; height: 16px;
+      background: var(--orange);
+      transform: rotate(45deg);
+      box-shadow: 0 0 12px rgba(255,85,0,1), 0 0 30px rgba(255,60,0,0.7), 0 0 60px rgba(255,40,0,0.3);
+      flex-shrink: 0;
+    }
+
+    .t-year {
+      font-family: var(--font-hud);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      color: var(--orange);
+      margin-bottom: 0.6rem;
+    }
+
+    .t-title {
+      font-family: var(--font-hud);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-bottom: 0.6rem;
+    }
+
+    .t-desc {
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      line-height: 1.7;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── CTA FULL ── */
+    .cta-full {
+      padding: 8rem 7rem;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .cta-full::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, rgba(255,85,0,0.2) 0%, rgba(255,60,0,0.08) 45%, transparent 70%);
+    }
+
+    .cta-grid-overlay {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,85,0,0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,85,0,0.14) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .cta-content { position: relative; z-index: 1; }
+
+    .cta-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--orange);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+
+    .cta-title {
+      font-family: var(--font-hud);
+      font-size: clamp(2.5rem, 5vw, 5rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      color: var(--text-bright);
+      margin-bottom: 1.5rem;
+    }
+
+    .cta-title .glow {
+      color: var(--orange);
+      text-shadow: 0 0 20px rgba(255,85,0,1), 0 0 60px rgba(255,60,0,0.7), 0 0 120px rgba(255,40,0,0.35);
+    }
+
+    .cta-sub {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--text-mid);
+      max-width: 48ch;
+      margin: 0 auto 3.5rem;
+      line-height: 1.75;
+      letter-spacing: 0.04em;
+    }
+
+    .cta-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black);
+      border-top: 1px solid rgba(255,85,0,0.22);
+      padding: 5rem 7rem 2.5rem;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      padding-bottom: 4rem;
+      border-bottom: 1px solid rgba(255,85,0,0.14);
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-logo-icon {
+      width: 24px; height: 24px;
+      border: 2px solid var(--orange);
+      transform: rotate(45deg);
+      position: relative;
+      box-shadow: var(--glow-orange);
+    }
+
+    .footer-logo-icon::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      background: var(--orange);
+    }
+
+    .footer-name {
+      font-family: var(--font-hud);
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      color: var(--text-bright);
+    }
+
+    .footer-name span { color: var(--orange); }
+
+    .footer-about {
+      font-size: 0.82rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--text-dim);
+      max-width: 26ch;
+      letter-spacing: 0.03em;
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-hud);
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 2rem;
+    }
+
+    .footer-col ul { list-style: none; }
+
+    .footer-col li { margin-bottom: 0.8rem; }
+
+    .footer-col a {
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--text-dim);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+    }
+
+    .footer-col a:hover { color: var(--orange-glow); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2.5rem;
+    }
+
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: rgba(255,255,255,0.18);
+      letter-spacing: 0.15em;
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .footer-socials a {
+      width: 34px; height: 34px;
+      border: 1px solid rgba(255,85,0,0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-hud);
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-decoration: none;
+      clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+      transition: border-color 0.3s, color 0.3s, box-shadow 0.3s;
+    }
+
+    .footer-socials a:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+      box-shadow: var(--glow-orange);
+    }
+
+    .footer-sys {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      color: rgba(255,255,255,0.15);
+      letter-spacing: 0.12em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sys-dot {
+      width: 5px; height: 5px;
+      background: var(--orange);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      nav { padding: 0 2rem; }
+      .nav-center { display: none; }
+      .hero { padding: 8rem 3rem 4rem; }
+      .hero-visual-right { display: none; }
+      .services, .pricing, .timeline, .cta-full { padding: 5rem 3rem; }
+      .specs { padding: 4rem 3rem; }
+      .services-grid, .pricing-grid, .specs-grid { grid-template-columns: 1fr; }
+      .section-head { grid-template-columns: 1fr; gap: 2rem; }
+      .timeline-item { grid-template-columns: 1fr; }
+      .timeline-track::before { display: none; }
+      .t-dot { display: none; }
+      .timeline-item:nth-child(odd) .t-content,
+      .timeline-item:nth-child(even) .t-content { grid-column: 1; text-align: left; }
+      footer { padding: 4rem 3rem 2rem; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+      .footer-bottom { flex-direction: column; gap: 1.5rem; text-align: center; }
+      .hero-metrics { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- ── NAV ── -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <div class="nav-logo-icon"><div></div></div>
+      NEX<span>U</span>S
+    </a>
+    <div class="nav-center">
+      <a class="nav-link" href="#">Systems</a>
+      <a class="nav-link" href="#">Protocol</a>
+      <a class="nav-link" href="#">Interface</a>
+      <a class="nav-link" href="#">Network</a>
+      <a class="nav-link" href="#">Ops</a>
+    </div>
+    <div class="nav-right">
+      <div class="nav-status">
+        <div class="status-dot"></div>
+        ONLINE
+      </div>
+      <a class="btn-nav" href="#">INIT ›</a>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-orb"></div>
+    <div class="hud-corner tl"></div>
+    <div class="hud-corner tr"></div>
+    <div class="hud-corner bl"></div>
+    <div class="hud-corner br"></div>
+
+    <p class="hero-tag"><span class="tag-bracket">[</span> SYS_VER 4.7.2 — NEXUS CORE ACTIVE <span class="tag-bracket">]</span></p>
+
+    <h1 class="hero-title">
+      <span class="line-orange">REDEFINE</span>
+      <span class="line-filled">TOMORROW</span>
+    </h1>
+
+    <p class="hero-sub">Next-generation infrastructure built for those who operate at the edge of possibility. Fast. Precise. Relentless.</p>
+
+    <div class="hero-actions">
+      <a class="btn-primary" href="#">
+        LAUNCH SYSTEM
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M9 1l4 4-4 4M1 5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </a>
+      <a class="btn-ghost" href="#">▶ VIEW DEMO</a>
+    </div>
+
+    <div class="hero-metrics">
+      <div class="metric">
+        <div class="metric-val">99.9<span>%</span></div>
+        <div class="metric-label">Uptime SLA</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">&lt;1<span>ms</span></div>
+        <div class="metric-label">Latency</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">256<span>bit</span></div>
+        <div class="metric-label">Encryption</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">10<span>k+</span></div>
+        <div class="metric-label">Active Nodes</div>
+      </div>
+    </div>
+
+    <!-- HUD side panels -->
+    <div class="hero-visual-right">
+      <div class="hud-panel">
+        <div class="hud-panel-label">// SYSTEM LOAD</div>
+        <div class="hud-bar-row">
+          <span class="hud-bar-name">CPU</span>
+          <div class="hud-bar-track"><div class="hud-bar-fill" style="width:72%"></div></div>
+          <span class="hud-bar-val">72%</span>
+        </div>
+        <div class="hud-bar-row">
+          <span class="hud-bar-name">MEM</span>
+          <div class="hud-bar-track"><div class="hud-bar-fill" style="width:58%"></div></div>
+          <span class="hud-bar-val">58%</span>
+        </div>
+        <div class="hud-bar-row">
+          <span class="hud-bar-name">NET_I/O</span>
+          <div class="hud-bar-track"><div class="hud-bar-fill" style="width:89%"></div></div>
+          <span class="hud-bar-val">89%</span>
+        </div>
+        <div class="hud-bar-row">
+          <span class="hud-bar-name">DISK</span>
+          <div class="hud-bar-track"><div class="hud-bar-fill" style="width:41%"></div></div>
+          <span class="hud-bar-val">41%</span>
+        </div>
+      </div>
+
+      <div class="hud-panel">
+        <div class="hud-panel-label">// NODE STATUS</div>
+        <div class="hud-ring-wrap">
+          <div class="hud-ring">
+            <svg viewBox="0 0 60 60">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ff3300"/>
+                  <stop offset="100%" stop-color="#ff8844"/>
+                </linearGradient>
+              </defs>
+              <circle class="hud-ring-bg" cx="30" cy="30" r="27.5"/>
+              <circle class="hud-ring-prog" cx="30" cy="30" r="27.5"/>
+            </svg>
+            <div class="hud-ring-center">75%</div>
+          </div>
+          <div class="hud-ring-info">
+            <div class="hud-ring-title">CORE EFFICIENCY</div>
+            <div class="hud-ring-sub">7,500 / 10,000 nodes<br>active & synced</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TICKER ── -->
+  <div class="ticker">
+    <div class="ticker-inner">
+      <span class="ticker-item"><span class="t-name">NXS</span> 4,821.50 <span class="t-up">▲ +3.2%</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">LATENCY</span> 0.8ms <span class="t-up">▲ OPTIMAL</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">NODES_ACTIVE</span> 10,247 <span class="t-up">▲ +142</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">UPTIME</span> 99.97% <span class="t-up">▲ STABLE</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">THROUGHPUT</span> 48.2 GB/s <span class="t-down">▼ -1.1%</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">THREAT_LVL</span> MINIMAL <span class="t-up">▲ SECURED</span><span class="ticker-sep">|</span></span>
+      <!-- duplicate -->
+      <span class="ticker-item"><span class="t-name">NXS</span> 4,821.50 <span class="t-up">▲ +3.2%</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">LATENCY</span> 0.8ms <span class="t-up">▲ OPTIMAL</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">NODES_ACTIVE</span> 10,247 <span class="t-up">▲ +142</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">UPTIME</span> 99.97% <span class="t-up">▲ STABLE</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">THROUGHPUT</span> 48.2 GB/s <span class="t-down">▼ -1.1%</span><span class="ticker-sep">|</span></span>
+      <span class="ticker-item"><span class="t-name">THREAT_LVL</span> MINIMAL <span class="t-up">▲ SECURED</span><span class="ticker-sep">|</span></span>
+    </div>
+  </div>
+
+  <!-- ── SERVICES ── -->
+  <section class="services">
+    <div class="section-head">
+      <div>
+        <p class="section-eyebrow">Core Modules</p>
+        <h2 class="section-title">What We <span class="accent">Deploy</span></h2>
+      </div>
+      <p class="section-desc">
+        Six pillars of total system dominance.
+        <span class="mono-tag">// Engineered for zero-failure environments.</span>
+      </p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-num">SYS_01</div>
+        <div class="service-icon-box">⬡</div>
+        <h3 class="service-name">Neural Core</h3>
+        <p class="service-desc">Distributed AI inference at the edge. Process petabytes in milliseconds with self-healing architecture.</p>
+        <a class="service-link" href="#">EXPLORE MODULE →</a>
+      </div>
+      <div class="service-card">
+        <div class="service-num">SYS_02</div>
+        <div class="service-icon-box">◈</div>
+        <h3 class="service-name">Quantum Shield</h3>
+        <p class="service-desc">Post-quantum cryptography woven into every layer. Threat detection before threats materialize.</p>
+        <a class="service-link" href="#">EXPLORE MODULE →</a>
+      </div>
+      <div class="service-card">
+        <div class="service-num">SYS_03</div>
+        <div class="service-icon-box">⟐</div>
+        <h3 class="service-name">Flux Grid</h3>
+        <p class="service-desc">Elastic mesh network that expands and contracts in real-time to meet demand spikes.</p>
+        <a class="service-link" href="#">EXPLORE MODULE →</a>
+      </div>
+      <div class="service-card">
+        <div class="service-num">SYS_04</div>
+        <div class="service-icon-box">⬔</div>
+        <h3 class="service-name">DataVault</h3>
+        <p class="service-desc">Immutable ledger storage with instant retrieval. Zero data loss, total chain of custody.</p>
+        <a class="service-link" href="#">EXPLORE MODULE →</a>
+      </div>
+      <div class="service-card">
+        <div class="service-num">SYS_05</div>
+        <div class="service-icon-box">⟡</div>
+        <h3 class="service-name">Nexus API</h3>
+        <p class="service-desc">Unified access layer with sub-millisecond response time. Every endpoint, one gateway.</p>
+        <a class="service-link" href="#">EXPLORE MODULE →</a>
+      </div>
+      <div class="service-card">
+        <div class="service-num">SYS_06</div>
+        <div class="service-icon-box">◎</div>
+        <h3 class="service-name">Ops Command</h3>
+        <p class="service-desc">Mission control for your entire stack. Visualize, automate, and command from one interface.</p>
+        <a class="service-link" href="#">EXPLORE MODULE →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SPECS ── -->
+  <div class="specs">
+    <div class="specs-grid">
+      <div class="spec-item">
+        <div class="spec-num">99.9<span class="spec-unit">%</span></div>
+        <div class="spec-label">Guaranteed Uptime</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-num">0.8<span class="spec-unit">ms</span></div>
+        <div class="spec-label">Mean Latency</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-num">48<span class="spec-unit">GB/s</span></div>
+        <div class="spec-label">Peak Throughput</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-num">10<span class="spec-unit">k+</span></div>
+        <div class="spec-label">Global Nodes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PRICING ── -->
+  <section class="pricing">
+    <div class="section-head">
+      <div>
+        <p class="section-eyebrow">Access Tiers</p>
+        <h2 class="section-title">Choose Your <span class="accent">Protocol</span></h2>
+      </div>
+      <p class="section-desc">Scale from startup to enterprise. Every tier runs on the same zero-compromise core infrastructure.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <p class="price-tier">TIER_01 // ALPHA</p>
+        <div class="price-amount"><sup>$</sup>49</div>
+        <p class="price-cycle">/ CYCLE · MONTHLY</p>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature">5 Active Nodes</li>
+          <li class="price-feature">100GB DataVault Storage</li>
+          <li class="price-feature">Standard API Access</li>
+          <li class="price-feature">Community Support Channel</li>
+        </ul>
+        <a class="btn-price btn-price-outline" href="#">INITIALIZE</a>
+      </div>
+      <div class="price-card featured">
+        <span class="price-badge">RECOMMENDED</span>
+        <p class="price-tier">TIER_02 // NEXUS</p>
+        <div class="price-amount"><sup>$</sup>199</div>
+        <p class="price-cycle">/ CYCLE · MONTHLY</p>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature">500 Active Nodes</li>
+          <li class="price-feature">10TB DataVault Storage</li>
+          <li class="price-feature">Full API + Neural Core</li>
+          <li class="price-feature">Quantum Shield Active</li>
+          <li class="price-feature">Priority Response SLA</li>
+        </ul>
+        <a class="btn-price btn-price-filled" href="#">DEPLOY NOW</a>
+      </div>
+      <div class="price-card">
+        <p class="price-tier">TIER_03 // OMEGA</p>
+        <div class="price-amount"><sup>$</sup>799</div>
+        <p class="price-cycle">/ CYCLE · MONTHLY</p>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature">Unlimited Nodes</li>
+          <li class="price-feature">Unlimited Storage</li>
+          <li class="price-feature">Dedicated Ops Command</li>
+          <li class="price-feature">White-Glove Onboarding</li>
+          <li class="price-feature">Custom SLA Negotiation</li>
+        </ul>
+        <a class="btn-price btn-price-outline" href="#">CONTACT OPS</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TIMELINE ── -->
+  <section class="timeline">
+    <div class="section-head" style="margin-bottom: 0;">
+      <div>
+        <p class="section-eyebrow">Mission Log</p>
+        <h2 class="section-title">System <span class="accent">History</span></h2>
+      </div>
+      <p class="section-desc">From a single server in a garage to the backbone of tomorrow's internet.</p>
+    </div>
+    <div class="timeline-track">
+      <div class="timeline-item">
+        <div class="t-content">
+          <div class="t-year">2018 // GENESIS</div>
+          <div class="t-title">Core Protocol Drafted</div>
+          <div class="t-desc">The original Nexus mesh protocol is written in 72 hours by a team of four. The idea: a network that heals itself.</div>
+        </div>
+        <div class="t-dot"><div class="t-dot-inner"></div></div>
+        <div class="t-empty"></div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-empty"></div>
+        <div class="t-dot"><div class="t-dot-inner"></div></div>
+        <div class="t-content">
+          <div class="t-year">2020 // IGNITION</div>
+          <div class="t-title">First 1,000 Nodes Live</div>
+          <div class="t-desc">Series A closes at $40M. The first thousand nodes go live across 12 countries in 60 days flat.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-content">
+          <div class="t-year">2022 // EXPANSION</div>
+          <div class="t-title">Quantum Shield Deployed</div>
+          <div class="t-desc">Post-quantum encryption becomes standard across the entire network, years ahead of industry mandates.</div>
+        </div>
+        <div class="t-dot"><div class="t-dot-inner"></div></div>
+        <div class="t-empty"></div>
+      </div>
+      <div class="timeline-item">
+        <div class="t-empty"></div>
+        <div class="t-dot"><div class="t-dot-inner"></div></div>
+        <div class="t-content">
+          <div class="t-year">2024 // NOW</div>
+          <div class="t-title">10,000 Nodes. Zero Downtime.</div>
+          <div class="t-desc">Nexus serves over 4,000 enterprise clients across 94 countries. The mission continues.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="cta-full">
+    <div class="cta-grid-overlay"></div>
+    <div class="cta-content">
+      <p class="cta-tag">// READY TO CONNECT</p>
+      <h2 class="cta-title">JOIN THE <span class="glow">NEXUS</span><br>NETWORK</h2>
+      <p class="cta-sub">Your infrastructure shouldn't limit your ambitions. Initialize your node today and operate without boundaries.</p>
+      <div class="cta-actions">
+        <a class="btn-primary" href="#">
+          START FREE TRIAL
+          <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M9 1l4 4-4 4M1 5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </a>
+        <a class="btn-ghost" href="#">SCHEDULE DEMO</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">
+          <div class="footer-logo-icon"></div>
+          <span class="footer-name">NEX<span>U</span>S</span>
+        </div>
+        <p class="footer-about">Next-generation infrastructure for those who operate at the edge of what's possible.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Systems</h4>
+        <ul>
+          <li><a href="#">Neural Core</a></li>
+          <li><a href="#">Quantum Shield</a></li>
+          <li><a href="#">Flux Grid</a></li>
+          <li><a href="#">DataVault</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">Mission</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Research</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Ops</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">Status Page</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Support</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2024 NEXUS SYSTEMS INC. — ALL RIGHTS RESERVED</p>
+      <div class="footer-sys">
+        <div class="sys-dot"></div>
+        ALL SYSTEMS NOMINAL
+      </div>
+      <div class="footer-socials">
+        <a href="#" aria-label="X">X</a>
+        <a href="#" aria-label="GitHub">GH</a>
+        <a href="#" aria-label="LinkedIn">LI</a>
+        <a href="#" aria-label="Discord">DC</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    function animateCursor() {
+      cursor.style.left = mx + 'px';
+      cursor.style.top  = my + 'px';
+      rx += (mx - rx) * 0.14;
+      ry += (my - ry) * 0.14;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+        ring.style.width = '56px';
+        ring.style.height = '56px';
+        ring.style.borderColor = 'rgba(255,85,0,0.5)';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+        ring.style.width = '36px';
+        ring.style.height = '36px';
+        ring.style.borderColor = 'rgba(255,85,0,0.85)';
+      });
+    });
+
+    // Scramble text effect on hero title
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@!%';
+    function scramble(el, original, duration = 1200) {
+      let start = null;
+      function step(ts) {
+        if (!start) start = ts;
+        const progress = Math.min((ts - start) / duration, 1);
+        const revealedCount = Math.floor(progress * original.length);
+        let result = '';
+        for (let i = 0; i < original.length; i++) {
+          if (original[i] === ' ') { result += ' '; continue; }
+          if (i < revealedCount) { result += original[i]; }
+          else { result += chars[Math.floor(Math.random() * chars.length)]; }
+        }
+        el.textContent = result;
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = original;
+      }
+      requestAnimationFrame(step);
+    }
+
+    document.querySelectorAll('.section-title .accent, .hero-title .line-orange').forEach(el => {
+      const orig = el.textContent;
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) { scramble(el, orig); obs.disconnect(); } });
+      }, { threshold: 0.5 });
+      obs.observe(el);
+    });
+  </script>
+
+</body>
+</html>
