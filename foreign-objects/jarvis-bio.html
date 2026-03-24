@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>J.A.R.V.I.S — BIO SCAN v4.1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --o:#ff5500;--o2:#ff7733;--o3:rgba(255,85,0,.45);
+      --bg:#020202;--hud:'Orbitron',sans-serif;
+      --mono:'Share Tech Mono',monospace;--body:'Rajdhani',sans-serif;
+    }
+    html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
+      color:rgba(255,255,255,.88);font-family:var(--body)}
+    body{cursor:none}
+    body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;
+      background:repeating-linear-gradient(0deg,transparent,transparent 2px,
+      rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px)}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+      background-image:linear-gradient(rgba(255,85,0,.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,85,0,.03) 1px,transparent 1px);
+      background-size:52px 52px}
+    #jarvis-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;
+      pointer-events:none;z-index:9999}
+
+    /* ── LAYOUT ── */
+    .shell{position:fixed;inset:0;z-index:1;display:grid;
+      grid-template-columns:238px 1fr 238px;
+      grid-template-rows:52px 1fr 44px}
+
+    /* ── TOP BAR ── */
+    .topbar{grid-column:1/-1;display:flex;align-items:center;
+      justify-content:space-between;padding:0 18px;
+      background:rgba(2,2,2,.96);border-bottom:1px solid rgba(255,85,0,.22);
+      position:relative}
+    .topbar::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,var(--o),var(--o2),var(--o),transparent);
+      animation:lineP 3s ease-in-out infinite}
+    @keyframes lineP{0%,100%{opacity:.35}50%{opacity:1}}
+    .tb-logo{font-family:var(--hud);font-size:.86rem;font-weight:900;
+      letter-spacing:.3em;color:#fff;display:flex;align-items:center;gap:10px}
+    .gem{width:16px;height:16px;border:2px solid var(--o);transform:rotate(45deg);
+      box-shadow:0 0 10px var(--o),0 0 22px rgba(255,85,0,.4);position:relative}
+    .gem::after{content:'';position:absolute;inset:3px;background:var(--o)}
+    .tb-logo span{color:var(--o)}
+    .tb-mid{display:flex;align-items:center;gap:16px;
+      font-family:var(--mono);font-size:.57rem;color:rgba(255,85,0,.4)}
+    .live{color:var(--o2);display:flex;align-items:center;gap:5px}
+    .live::before{content:'';width:5px;height:5px;border-radius:50%;
+      background:var(--o);box-shadow:0 0 6px var(--o);animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.18}}
+    .sep{color:rgba(255,85,0,.15)}
+    .tb-right{display:flex;align-items:center;gap:14px;
+      font-family:var(--mono);font-size:.57rem;color:rgba(255,85,0,.38)}
+    .bright{color:var(--o2)}
+
+    /* ── SHARED SIDEBAR ── */
+    .sidebar{background:rgba(3,3,3,.97);display:flex;flex-direction:column;
+      overflow:hidden;border-right:1px solid rgba(255,85,0,.13)}
+    .sidebar.r{border-right:none;border-left:1px solid rgba(255,85,0,.13)}
+    .panel{border-bottom:1px solid rgba(255,85,0,.07);padding:9px 12px 12px;flex-shrink:0}
+    .panel.grow{flex:1;overflow-y:auto;min-height:0}
+    .ptitle{font-family:var(--hud);font-size:.47rem;font-weight:700;
+      letter-spacing:.28em;color:var(--o);text-transform:uppercase;
+      margin-bottom:8px;display:flex;align-items:center;gap:5px}
+    .ptitle::before{content:'';width:5px;height:1px;background:var(--o)}
+
+    /* ── FILE TREE ── */
+    .file-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+    .file-item{display:flex;align-items:center;gap:7px;padding:4px 6px;
+      cursor:pointer;font-family:var(--mono);font-size:.58rem;
+      color:rgba(255,255,255,.45);border:1px solid transparent;transition:all .18s}
+    .file-item:hover,.file-item.on{color:var(--o2);
+      border-color:rgba(255,85,0,.22);background:rgba(255,85,0,.05)}
+    .file-item.on{color:var(--o)}
+    .ficon{font-size:.52rem;color:rgba(255,85,0,.4);flex-shrink:0}
+    .fbadge{margin-left:auto;font-size:.48rem;padding:1px 4px;
+      background:rgba(255,85,0,.14);color:var(--o);border:1px solid rgba(255,85,0,.28)}
+
+    /* ── ACTIONS ── */
+    .action-list{display:flex;flex-direction:column;gap:4px}
+    .action-btn{display:flex;align-items:center;gap:8px;padding:6px 8px;
+      cursor:pointer;font-family:var(--mono);font-size:.57rem;
+      color:rgba(255,255,255,.48);border:1px solid rgba(255,85,0,.11);
+      background:rgba(255,85,0,.03);transition:all .2s;position:relative;
+      overflow:hidden;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%)}
+    .action-btn::before{content:'';position:absolute;left:-100%;top:0;bottom:0;
+      width:50%;background:rgba(255,85,0,.09);transform:skewX(-20deg);transition:left .4s}
+    .action-btn:hover::before{left:150%}
+    .action-btn:hover{color:var(--o2);border-color:rgba(255,85,0,.38);background:rgba(255,85,0,.07)}
+    .action-btn:active{background:rgba(255,85,0,.15)}
+    .aicon{color:var(--o);font-size:.62rem;flex-shrink:0}
+    .akey{margin-left:auto;font-size:.46rem;color:rgba(255,85,0,.32);
+      border:1px solid rgba(255,85,0,.16);padding:1px 4px}
+
+    /* ── BIO STATS ── */
+    .bio-stat{display:flex;flex-direction:column;gap:6px}
+    .bs-row{display:flex;flex-direction:column;gap:2px}
+    .bs-head{display:flex;justify-content:space-between;align-items:baseline;
+      font-family:var(--mono);font-size:.54rem;color:rgba(255,255,255,.38)}
+    .bs-head .bval{color:var(--o2)}.bs-head .bunit{color:rgba(255,85,0,.3);font-size:.46rem}
+    .bs-track{height:3px;background:rgba(255,85,0,.07);overflow:hidden}
+    .bs-fill{height:100%;background:linear-gradient(90deg,var(--o),var(--o2));
+      box-shadow:0 0 5px var(--o);animation:sfill .9s ease both}
+    @keyframes sfill{from{width:0!important}}
+    .bs-fill.g{background:linear-gradient(90deg,rgba(80,255,140,.55),rgba(80,255,140,.85));
+      box-shadow:0 0 5px rgba(80,255,140,.4)}
+    .bs-fill.b{background:linear-gradient(90deg,rgba(80,180,255,.5),rgba(100,210,255,.8));
+      box-shadow:0 0 5px rgba(80,180,255,.35)}
+
+    /* ECG */
+    .ecg-wrap{display:flex;justify-content:center;padding:3px 0}
+
+    /* Blood panel compact */
+    .blood-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+    .blood-cell{display:flex;flex-direction:column;gap:1px;padding:4px 6px;
+      border:1px solid rgba(255,85,0,.09);background:rgba(255,85,0,.03)}
+    .bc-label{font-family:var(--mono);font-size:.46rem;color:rgba(255,255,255,.3)}
+    .bc-val{font-family:var(--mono);font-size:.6rem;color:var(--o2)}
+    .bc-val.ok{color:rgba(80,255,140,.75)}.bc-val.warn{color:rgba(255,119,51,.85)}
+
+    /* ── CENTER ── */
+    .center{background:rgba(2,2,2,.6);display:flex;flex-direction:column;
+      position:relative;overflow:hidden}
+    .center::before{content:'';position:absolute;top:50%;left:50%;
+      transform:translate(-50%,-50%);width:450px;height:450px;border-radius:50%;
+      background:radial-gradient(circle,rgba(255,85,0,.065) 0%,rgba(255,60,0,.025) 45%,transparent 72%);
+      pointer-events:none;animation:orbP 5s ease-in-out infinite}
+    @keyframes orbP{0%,100%{transform:translate(-50%,-50%) scale(1)}
+      50%{transform:translate(-50%,-50%) scale(1.08)}}
+
+    .c-header{display:flex;align-items:center;justify-content:space-between;
+      padding:10px 16px 8px;border-bottom:1px solid rgba(255,85,0,.09);flex-shrink:0}
+    .c-title{font-family:var(--hud);font-size:.64rem;font-weight:700;
+      letter-spacing:.22em;color:rgba(255,255,255,.6)}
+    .c-title span{color:var(--o)}
+    .tabs{display:flex;gap:2px}
+    .tab{font-family:var(--hud);font-size:.47rem;font-weight:500;letter-spacing:.17em;
+      padding:4px 10px;cursor:pointer;color:rgba(255,255,255,.28);
+      border:1px solid transparent;transition:all .2s;
+      clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%)}
+    .tab.on{color:var(--o);border-color:rgba(255,85,0,.38);background:rgba(255,85,0,.08)}
+    .tab:hover:not(.on){color:rgba(255,255,255,.5);border-color:rgba(255,85,0,.16)}
+
+    .c-body{flex:1;display:flex;position:relative;z-index:1;overflow:hidden;min-height:0}
+
+    /* scan area */
+    .scan-area{flex:1;display:flex;align-items:center;justify-content:center;
+      position:relative;overflow:hidden}
+    .scan-ring{position:absolute;border:1px solid rgba(255,85,0,.15);border-radius:50%;
+      top:50%;left:50%;animation:ringP 3.5s ease-in-out infinite}
+    @keyframes ringP{0%,100%{opacity:.25;transform:translate(-50%,-50%) scale(1)}
+      50%{opacity:.6;transform:translate(-50%,-50%) scale(1.03)}}
+    #scan-beam{position:absolute;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(255,85,0,.5),var(--o2),rgba(255,85,0,.5),transparent);
+      box-shadow:0 0 8px var(--o),0 0 22px rgba(255,85,0,.28);
+      animation:beamSweep 3.8s linear infinite;pointer-events:none;z-index:3}
+    @keyframes beamSweep{0%{top:5%}100%{top:95%}}
+
+    /* DNA side strip */
+    .dna-strip{width:170px;flex-shrink:0;display:flex;flex-direction:column;
+      border-left:1px solid rgba(255,85,0,.1);padding:8px 8px 6px;gap:6px;
+      overflow:hidden}
+    .dna-strip-title{font-family:var(--mono);font-size:.48rem;color:var(--o);
+      letter-spacing:.18em;text-align:center}
+    .genome-scroll{font-family:var(--mono);font-size:.49rem;line-height:1.65;
+      overflow:hidden;word-break:break-all;flex:1}
+    .g-a{color:rgba(255,85,0,.8)}.g-t{color:rgba(255,119,51,.6)}
+    .g-c{color:rgba(255,200,80,.55)}.g-g{color:rgba(255,60,0,.7)}
+
+    /* organ info overlay */
+    .organ-hud{position:absolute;inset:0;pointer-events:none}
+
+    /* bottom bar */
+    .botbar{grid-column:1/-1;display:flex;align-items:center;
+      justify-content:space-between;padding:0 18px;
+      background:rgba(2,2,2,.97);border-top:1px solid rgba(255,85,0,.16);
+      font-family:var(--mono);font-size:.53rem}
+    .bb-l,.bb-r{display:flex;align-items:center;gap:14px;color:rgba(255,85,0,.36)}
+    .bb-c{color:rgba(255,85,0,.2);font-size:.48rem;letter-spacing:.12em}
+    .bb-ok{color:var(--o);display:flex;align-items:center;gap:5px}
+    .bb-ok::before{content:'';width:4px;height:4px;border-radius:50%;
+      background:var(--o);box-shadow:0 0 5px var(--o);animation:pulse 1.5s infinite}
+
+    /* corners */
+    .corner{position:fixed;pointer-events:none;z-index:2;width:24px;height:24px}
+    .corner.tl{top:58px;left:244px;border-top:1px solid var(--o);border-left:1px solid var(--o)}
+    .corner.tr{top:58px;right:244px;border-top:1px solid rgba(255,85,0,.35);border-right:1px solid rgba(255,85,0,.35)}
+    .corner.bl{bottom:50px;left:244px;border-bottom:1px solid rgba(255,85,0,.35);border-left:1px solid rgba(255,85,0,.35)}
+    .corner.br{bottom:50px;right:244px;border-bottom:1px solid var(--o);border-right:1px solid var(--o)}
+
+    .tooltip{position:fixed;z-index:8000;pointer-events:none;
+      font-family:var(--mono);font-size:.52rem;color:var(--o2);
+      background:rgba(3,3,3,.96);border:1px solid rgba(255,85,0,.28);
+      padding:4px 8px;white-space:nowrap;opacity:0;transition:opacity .12s}
+    .tooltip.show{opacity:1}
+    ::-webkit-scrollbar{width:2px}
+    ::-webkit-scrollbar-thumb{background:rgba(255,85,0,.22)}
+  </style>
+</head>
+<body>
+<canvas id="jarvis-canvas"></canvas>
+<div class="corner tl"></div><div class="corner tr"></div>
+<div class="corner bl"></div><div class="corner br"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<div class="shell">
+
+  <!-- ══ TOP BAR ══ -->
+  <div class="topbar">
+    <div class="tb-logo"><div class="gem"></div>J.A.R.V.<span>I</span>S</div>
+    <div class="tb-mid">
+      <span class="live">BIO SCAN ACTIVE</span><span class="sep">|</span>
+      <span>SUBJECT: <span class="bright">STARK, T.E.</span></span><span class="sep">|</span>
+      <span>STATUS: <span style="color:rgba(80,255,140,.85)">NOMINAL</span></span><span class="sep">|</span>
+      <span>GENOME: <span class="bright">GRCh38.p14</span></span><span class="sep">|</span>
+      <span>DNA INTEGRITY: <span style="color:rgba(80,255,140,.85)">99.97%</span></span>
+    </div>
+    <div class="tb-right">
+      <span>HR <span class="bright" id="hr-top">72</span>bpm</span>
+      <span>O₂ <span class="bright">98%</span></span>
+      <span class="bright" id="clock">--:--:--</span>
+    </div>
+  </div>
+
+  <!-- ══ LEFT SIDEBAR — Files + Actions ══ -->
+  <div class="sidebar">
+
+    <!-- Files -->
+    <div class="panel">
+      <div class="ptitle">Patient Files</div>
+      <ul class="file-list">
+        <li class="file-item on"  data-tip="Active — Full bio report"><span class="ficon">▶</span>bio_report_full.enc<span class="fbadge">!!</span></li>
+        <li class="file-item" data-tip="Genome index — 4.1 GB"><span class="ficon">◈</span>genome_GRCh38.idx</li>
+        <li class="file-item" data-tip="Last ECG session"><span class="ficon">◈</span>ecg_session_14.dat</li>
+        <li class="file-item" data-tip="Organ scan snapshot"><span class="ficon">◈</span>organ_scan_v7.hud</li>
+        <li class="file-item" data-tip="Blood panel history"><span class="ficon">◈</span>blood_panel_log.db</li>
+        <li class="file-item" data-tip="Neural mapping data"><span class="ficon">◈</span>neural_map_eeg.enc</li>
+        <li class="file-item" data-tip="Anomaly report — pending review"><span class="ficon">◈</span>anomalies_q4.rpt<span class="fbadge">⚠</span></li>
+        <li class="file-item" data-tip="Archived baseline"><span class="ficon">◈</span>baseline_2019.arc</li>
+      </ul>
+    </div>
+
+    <!-- Actions -->
+    <div class="panel">
+      <div class="ptitle">Actions</div>
+      <div class="action-list">
+        <div class="action-btn" onclick="act('deep-scan')" data-tip="Full multi-system scan"><span class="aicon">⟡</span>DEEP SCAN<span class="akey">F1</span></div>
+        <div class="action-btn" onclick="act('export')"    data-tip="Export current report"><span class="aicon">◈</span>EXPORT REPORT<span class="akey">F2</span></div>
+        <div class="action-btn" onclick="act('genome')"    data-tip="Run genome matching"><span class="aicon">⬡</span>GENOME MATCH<span class="akey">F3</span></div>
+        <div class="action-btn" onclick="act('flag')"      data-tip="Mark anomaly for review"><span class="aicon">◇</span>FLAG ANOMALY<span class="akey">F4</span></div>
+        <div class="action-btn" onclick="act('alert')"     data-tip="Alert medical team"><span class="aicon">⚠</span>ALERT MEDIC<span class="akey">F9</span></div>
+      </div>
+    </div>
+
+    <!-- Organ Status -->
+    <div class="panel grow">
+      <div class="ptitle">Organ Systems</div>
+      <div style="display:flex;flex-direction:column;gap:3px">
+        <div class="file-item ok" style="border-color:rgba(80,255,140,.2)" data-tip="Cardiac output: 5.2 L/min">
+          <span class="ficon" style="color:rgba(80,255,140,.7)">♥</span>Heart
+          <span class="fbadge" style="color:rgba(80,255,140,.8);border-color:rgba(80,255,140,.3);background:rgba(80,255,140,.07)">100%</span>
+        </div>
+        <div class="file-item" data-tip="Tidal vol: 500mL, SpO₂ 98%">
+          <span class="ficon">◎</span>Lungs
+          <span class="fbadge" style="color:rgba(80,255,140,.8);border-color:rgba(80,255,140,.3);background:rgba(80,255,140,.07)">98%</span>
+        </div>
+        <div class="file-item" data-tip="GFR: 112 mL/min">
+          <span class="ficon">◈</span>Kidneys
+          <span class="fbadge" style="color:rgba(80,255,140,.8);border-color:rgba(80,255,140,.3);background:rgba(80,255,140,.07)">96%</span>
+        </div>
+        <div class="file-item" data-tip="AST/ALT within normal range">
+          <span class="ficon">◇</span>Liver
+          <span class="fbadge">92%</span>
+        </div>
+        <div class="file-item" style="border-color:rgba(255,119,51,.22);color:rgba(255,119,51,.8)" data-tip="⚠ Minor inflammation marker">
+          <span class="ficon" style="color:rgba(255,119,51,.7)">⬡</span>Gut
+          <span class="fbadge" style="color:rgba(255,119,51,.85);border-color:rgba(255,119,51,.35);background:rgba(255,119,51,.08)">78% ⚠</span>
+        </div>
+        <div class="file-item" data-tip="Synaptic activity: nominal">
+          <span class="ficon" style="color:rgba(80,180,255,.6)">⟡</span>Brain
+          <span class="fbadge" style="color:rgba(80,255,140,.8);border-color:rgba(80,255,140,.3);background:rgba(80,255,140,.07)">99%</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ CENTER — Body + DNA ══ -->
+  <div class="center">
+    <div class="c-header">
+      <div class="c-title">BIO <span>ANALYSIS</span></div>
+      <div class="tabs">
+        <div class="tab on"  onclick="switchTab(this)">FULL BODY</div>
+        <div class="tab"     onclick="switchTab(this)">SKELETAL</div>
+        <div class="tab"     onclick="switchTab(this)">VASCULAR</div>
+        <div class="tab"     onclick="switchTab(this)">NEURAL</div>
+      </div>
+    </div>
+    <div class="c-body">
+
+      <!-- Body scan + organ labels -->
+      <div class="scan-area">
+        <div class="scan-ring" style="width:340px;height:500px"></div>
+        <div class="scan-ring" style="width:270px;height:400px;animation-delay:.9s"></div>
+        <canvas id="body-canvas"></canvas>
+        <div id="scan-beam"></div>
+      </div>
+
+      <!-- DNA + Genome -->
+      <div class="dna-strip">
+        <div class="dna-strip-title">// DNA HELIX</div>
+        <canvas id="dna-canvas" width="154" height="300"></canvas>
+        <div class="dna-strip-title">// BASE SEQ</div>
+        <div class="genome-scroll" id="genome-scroll"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ RIGHT SIDEBAR — Bio Stats ══ -->
+  <div class="sidebar r">
+
+    <!-- Vitals -->
+    <div class="panel">
+      <div class="ptitle">Vitals</div>
+      <div class="bio-stat">
+        <div class="bs-row">
+          <div class="bs-head"><span>Heart Rate</span><span class="bval" id="hr-v">72</span><span class="bunit">bpm</span></div>
+          <div class="bs-track"><div class="bs-fill" id="hr-b" style="width:58%"></div></div>
+        </div>
+        <div class="bs-row">
+          <div class="bs-head"><span>Systolic BP</span><span class="bval">118</span><span class="bunit">mmHg</span></div>
+          <div class="bs-track"><div class="bs-fill g" style="width:70%"></div></div>
+        </div>
+        <div class="bs-row">
+          <div class="bs-head"><span>Diastolic BP</span><span class="bval">76</span><span class="bunit">mmHg</span></div>
+          <div class="bs-track"><div class="bs-fill g" style="width:55%"></div></div>
+        </div>
+        <div class="bs-row">
+          <div class="bs-head"><span>SpO₂</span><span class="bval" id="o2-v">98</span><span class="bunit">%</span></div>
+          <div class="bs-track"><div class="bs-fill g" id="o2-b" style="width:98%"></div></div>
+        </div>
+        <div class="bs-row">
+          <div class="bs-head"><span>Temperature</span><span class="bval">36.8</span><span class="bunit">°C</span></div>
+          <div class="bs-track"><div class="bs-fill b" style="width:62%"></div></div>
+        </div>
+        <div class="bs-row">
+          <div class="bs-head"><span>Resp Rate</span><span class="bval" id="rr-v">14</span><span class="bunit">/min</span></div>
+          <div class="bs-track"><div class="bs-fill b" id="rr-b" style="width:52%"></div></div>
+        </div>
+        <div class="bs-row">
+          <div class="bs-head"><span>Cortisol</span><span class="bval" id="cort-v" style="color:rgba(255,119,51,.85)">14.2</span><span class="bunit">µg/dL</span></div>
+          <div class="bs-track"><div class="bs-fill" id="cort-b" style="width:47%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ECG -->
+    <div class="panel">
+      <div class="ptitle">ECG — Lead II</div>
+      <div class="ecg-wrap"><canvas id="ecg-canvas" width="210" height="48"></canvas></div>
+    </div>
+
+    <!-- Blood Panel -->
+    <div class="panel">
+      <div class="ptitle">Blood Panel</div>
+      <div class="blood-grid">
+        <div class="blood-cell"><div class="bc-label">WBC</div><div class="bc-val">6.2 K/µL</div></div>
+        <div class="blood-cell"><div class="bc-label">RBC</div><div class="bc-val ok">5.1 M/µL</div></div>
+        <div class="blood-cell"><div class="bc-label">HGB</div><div class="bc-val">15.4 g/dL</div></div>
+        <div class="blood-cell"><div class="bc-label">PLT</div><div class="bc-val ok">242 K/µL</div></div>
+        <div class="blood-cell"><div class="bc-label">Glucose</div><div class="bc-val" id="gluc-v">94 mg/dL</div></div>
+        <div class="blood-cell"><div class="bc-label">Cortisol</div><div class="bc-val warn">14.2 µg/dL</div></div>
+        <div class="blood-cell"><div class="bc-label">Iron</div><div class="bc-val ok">88 µg/dL</div></div>
+        <div class="blood-cell"><div class="bc-label">HbA1c</div><div class="bc-val ok">5.4%</div></div>
+      </div>
+    </div>
+
+    <!-- Neural Waves -->
+    <div class="panel">
+      <div class="ptitle">Neural Waves</div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.53rem;color:rgba(255,255,255,.38)">
+          <span style="width:48px;flex-shrink:0">Alpha</span>
+          <div style="flex:1;height:2px;background:rgba(255,85,0,.08)"><div id="nw-a" style="height:100%;background:var(--o);box-shadow:0 0 4px var(--o);width:72%;transition:width .6s"></div></div>
+          <span id="nw-av" style="width:24px;text-align:right;color:var(--o2);font-size:.5rem">72</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.53rem;color:rgba(255,255,255,.38)">
+          <span style="width:48px;flex-shrink:0">Beta</span>
+          <div style="flex:1;height:2px;background:rgba(255,85,0,.08)"><div id="nw-b" style="height:100%;background:var(--o);box-shadow:0 0 4px var(--o);width:58%;transition:width .6s"></div></div>
+          <span id="nw-bv" style="width:24px;text-align:right;color:var(--o2);font-size:.5rem">58</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.53rem;color:rgba(255,255,255,.38)">
+          <span style="width:48px;flex-shrink:0">Gamma</span>
+          <div style="flex:1;height:2px;background:rgba(255,85,0,.08)"><div id="nw-g" style="height:100%;background:var(--o);box-shadow:0 0 4px var(--o);width:34%;transition:width .6s"></div></div>
+          <span id="nw-gv" style="width:24px;text-align:right;color:var(--o2);font-size:.5rem">34</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.53rem;color:rgba(255,255,255,.38)">
+          <span style="width:48px;flex-shrink:0">Delta</span>
+          <div style="flex:1;height:2px;background:rgba(255,85,0,.08)"><div id="nw-d" style="height:100%;background:rgba(80,180,255,.6);box-shadow:0 0 4px rgba(80,180,255,.4);width:18%;transition:width .6s"></div></div>
+          <span id="nw-dv" style="width:24px;text-align:right;color:var(--o2);font-size:.5rem">18</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.53rem;color:rgba(255,255,255,.38)">
+          <span style="width:48px;flex-shrink:0">Theta</span>
+          <div style="flex:1;height:2px;background:rgba(255,85,0,.08)"><div id="nw-t" style="height:100%;background:var(--o);box-shadow:0 0 4px var(--o);width:45%;transition:width .6s"></div></div>
+          <span id="nw-tv" style="width:24px;text-align:right;color:var(--o2);font-size:.5rem">45</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scan Log -->
+    <div class="panel grow">
+      <div class="ptitle">Scan Log</div>
+      <div id="scan-log" style="font-family:var(--mono);font-size:.5rem;display:flex;flex-direction:column;gap:3px">
+        <div style="color:rgba(80,255,140,.65)">[04:12:31] Genome scan 97.4% complete</div>
+        <div style="color:rgba(255,119,51,.7)">[04:12:18] Cortisol elevated — logged</div>
+        <div style="color:rgba(255,255,255,.28)">[04:11:55] ECG sinus rhythm confirmed</div>
+        <div style="color:rgba(255,255,255,.28)">[04:11:40] SpO₂ check passed</div>
+        <div style="color:rgba(80,255,140,.65)">[04:11:22] Neural alpha stable</div>
+        <div style="color:rgba(255,255,255,.28)">[04:10:58] Blood panel sync complete</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ BOTTOM BAR ══ -->
+  <div class="botbar">
+    <div class="bb-l">
+      <span class="bb-ok">ALL SYSTEMS NOMINAL</span>
+      <span>JARVIS v4.1</span><span>GRCh38.p14</span>
+    </div>
+    <div class="bb-c">J.A.R.V.I.S — BIOMETRIC ANALYSIS SUITE</div>
+    <div class="bb-r">
+      <span>EEG: <span class="bright">ACTIVE</span></span>
+      <span>GENOME: <span class="bright">INDEXING</span></span>
+      <span id="xy">X:— Y:—</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+    // ── JARVIS TARGETING CURSOR ──
+    (function () {
+      const canvas = document.getElementById('jarvis-canvas');
+      const ctx    = canvas.getContext('2d');
+
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Palette
+      const O1 = '#ff5500';
+      const O2 = '#ff7733';
+      const O3 = 'rgba(255,85,0,0.5)';
+      const O4 = 'rgba(255,85,0,0.2)';
+      const OT = 'rgba(255,119,51,0.9)';
+      const OD = 'rgba(255,85,0,0.35)';
+
+      // State: 'moving' | 'idle' | 'click'
+      let mode      = 'moving';
+      let mx = -400, my = -400;   // raw mouse
+      let cx = -400, cy = -400;   // smoothed
+      let moveAngle = 0;          // radians, direction of travel
+      let prevMx = -400, prevMy = -400;
+
+      // Timers / transitions
+      let idleTimer   = null;
+      let modeT       = 0;        // 0-1 transition progress into current mode
+      let frameSince  = 0;        // frames since mode changed
+
+      // Angle accumulators (persist across modes for smoothness)
+      let rA = 0, rB = 0, rC = 0, rD = 0;
+
+      // MOVING state
+      let moveSpeed = 0; // magnitude of movement this frame
+
+      // IDLE state
+      let idlePulse = 0, idlePulseDir = 1;
+      let hexSpin   = 0;
+      let radarAngle = 0;
+      let idleDataTimer = 0;
+      let idleDataStr   = 'SYS.OK';
+
+      // CLICK state
+      let clickX = 0, clickY = 0;
+      let clickT = 0;                 // 0-1 playhead
+      let clickPlaying = false;
+      let clickRipples = [];          // {born, delay}
+      let clickDataLines = [];        // scrolling data strings
+      const CLICK_DUR = 1400;         // ms total
+      let clickStart = 0;
+      let postClickTimer = null;
+
+      // Random HUD strings
+      const DATA_POOL = [
+        'THREAT:NONE','SCAN:ACTIVE','UID:F4A7','RNG:14.2m',
+        'VEL:0.0','LOCK:0%','ALT:SFC','SYS:NRM',
+        'PWR:94%','TEMP:38C','FREQ:2.4G','CRC:OK',
+      ];
+      function rndData() { return DATA_POOL[Math.floor(Math.random() * DATA_POOL.length)]; }
+
+      // ─── HELPERS ───────────────────────────────
+      function G(color, blur) { ctx.shadowColor = color; ctx.shadowBlur = blur; }
+      function NG() { ctx.shadowBlur = 0; }
+
+      function drawArc(x, y, r, a0, a1, col, lw) {
+        ctx.beginPath(); ctx.arc(x, y, r, a0, a1);
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+      }
+
+      function drawTick(x, y, r, angle, len, col, lw) {
+        const c = Math.cos(angle), s = Math.sin(angle);
+        ctx.beginPath();
+        ctx.moveTo(x + c * r, y + s * r);
+        ctx.lineTo(x + c * (r + len), y + s * (r + len));
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+      }
+
+      function drawLine(x1, y1, x2, y2, col, lw) {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+      }
+
+      function drawDiamond(x, y, sz, col) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - sz); ctx.lineTo(x + sz, y);
+        ctx.lineTo(x, y + sz); ctx.lineTo(x - sz, y);
+        ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+      }
+
+      function drawText(txt, x, y, col, sz, align) {
+        ctx.font = `${sz}px "Share Tech Mono",monospace`;
+        ctx.fillStyle = col; ctx.textAlign = align || 'left';
+        ctx.fillText(txt, x, y);
+      }
+
+      function drawBrackets(x, y, r, col, lw, arm) {
+        const a = arm || r * 0.4, g = r * 0.1;
+        ctx.strokeStyle = col; ctx.lineWidth = lw;
+        [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy]) => {
+          const bx = x + sx*(r+g), by = y + sy*(r+g);
+          ctx.beginPath();
+          ctx.moveTo(bx - sx*a, by); ctx.lineTo(bx, by); ctx.lineTo(bx, by - sy*a);
+          ctx.stroke();
+        });
+      }
+
+      // Easing
+      function easeOut(t) { return 1 - Math.pow(1-t, 3); }
+      function easeIn(t)  { return t*t*t; }
+
+      // ═══════════════════════════════════════════
+      // MODE: MOVING
+      // Compact, directional targeting chevron
+      // ═══════════════════════════════════════════
+      function drawMoving(x, y, t) {
+        const spd   = Math.min(moveSpeed * 0.06, 1);
+        const R     = 18 + spd * 4;
+        const alpha = Math.min(modeT * 2, 1);
+
+        ctx.save(); ctx.translate(x, y);
+
+        // Outer thin ring — faint, partial
+        G(O1, 8);
+        drawArc(0,0, R+8, -0.5, 0.5, `rgba(255,85,0,${0.25*alpha})`, 0.8);
+        drawArc(0,0, R+8, Math.PI-0.5, Math.PI+0.5, `rgba(255,85,0,${0.25*alpha})`, 0.8);
+        NG();
+
+        // 4 corner L-brackets close in
+        G(O1, 10);
+        drawBrackets(0, 0, R, `rgba(255,85,0,${0.9*alpha})`, 1.4, R*0.35);
+        NG();
+
+        // Centre crosshair split lines
+        const ch = 7, gap = 4;
+        G(O2, 6);
+        ctx.strokeStyle = `rgba(255,119,51,${alpha})`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(-ch-gap, 0); ctx.lineTo(-gap, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo( gap, 0);    ctx.lineTo( ch+gap, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -ch-gap); ctx.lineTo(0, -gap); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,  gap);    ctx.lineTo(0,  ch+gap); ctx.stroke();
+        NG();
+
+        // Directional chevron pointing in movement direction
+        if (moveSpeed > 1) {
+          ctx.save();
+          ctx.rotate(moveAngle + Math.PI/2); // point in travel direction
+          const cSize = 6 + spd * 4;
+          const cDist = R + 10;
+          G(O1, 12);
+          ctx.beginPath();
+          ctx.moveTo(-cSize * 0.6, cDist + cSize);
+          ctx.lineTo(0, cDist);
+          ctx.lineTo( cSize * 0.6, cDist + cSize);
+          ctx.strokeStyle = `rgba(255,119,51,${0.9*alpha})`;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          // second smaller trailing chevron
+          const fade = 0.4 * alpha;
+          ctx.beginPath();
+          ctx.moveTo(-cSize*0.4, cDist + cSize*1.7);
+          ctx.lineTo(0, cDist + cSize*0.9);
+          ctx.lineTo( cSize*0.4, cDist + cSize*1.7);
+          ctx.strokeStyle = `rgba(255,85,0,${fade})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          NG();
+          ctx.restore();
+        }
+
+        // Centre dot
+        G(O2, 14);
+        ctx.beginPath(); ctx.arc(0,0,2,0,Math.PI*2);
+        ctx.fillStyle = `rgba(255,119,51,${alpha})`; ctx.fill();
+        NG();
+
+        // Speed indicator — tiny arc fills based on velocity
+        if (spd > 0.05) {
+          G(O1, 6);
+          drawArc(0,0, R-4, -Math.PI/2, -Math.PI/2 + spd*Math.PI*2,
+                  `rgba(255,85,0,${0.5*alpha})`, 1.5);
+          NG();
+        }
+
+        ctx.restore();
+      }
+
+      // ═══════════════════════════════════════════
+      // MODE: IDLE
+      // Full multi-ring JARVIS orbital with radar, hex, HUD panels
+      // ═══════════════════════════════════════════
+      function drawIdle(x, y, now) {
+        const t     = Math.min(modeT, 1);
+        const alpha = easeOut(t);
+
+        // Advance idle-specific angles
+        rA += 0.008;   // outer ring CW slow
+        rB -= 0.014;   // mid ring CCW
+        rC += 0.032;   // inner fast CW
+        rD += 0.006;   // hex ring very slow
+        radarAngle += 0.03;
+        hexSpin    += 0.005;
+        idlePulse  += 0.025 * idlePulseDir;
+        if (idlePulse >= 1) { idlePulse = 1; idlePulseDir = -1; }
+        if (idlePulse <= 0) { idlePulse = 0; idlePulseDir = 1; }
+
+        // Data ticker
+        idleDataTimer++;
+        if (idleDataTimer > 90) { idleDataStr = rndData(); idleDataTimer = 0; }
+
+        const R1 = 52 * alpha;  // outer orbit
+        const R2 = 36 * alpha;  // mid
+        const R3 = 22 * alpha;  // inner
+        const R4 = 13 * alpha;  // innermost
+
+        ctx.save(); ctx.translate(x, y);
+
+        // ── Ambient glow halo ──
+        const grd = ctx.createRadialGradient(0,0,R4,0,0,R1*1.4);
+        grd.addColorStop(0,   `rgba(255,85,0,${0.06*alpha})`);
+        grd.addColorStop(0.5, `rgba(255,85,0,${0.03*alpha})`);
+        grd.addColorStop(1,   'rgba(255,85,0,0)');
+        ctx.beginPath(); ctx.arc(0,0,R1*1.4,0,Math.PI*2);
+        ctx.fillStyle = grd; ctx.fill();
+
+        // ── Radar sweep sector ──
+        const sweepSpan = 0.7;
+        const rGrd = ctx.createLinearGradient(
+          Math.cos(radarAngle)*R1, Math.sin(radarAngle)*R1, 0, 0
+        );
+        rGrd.addColorStop(0, `rgba(255,85,0,${0.0})`);
+        rGrd.addColorStop(0.5, `rgba(255,85,0,${0.15*alpha})`);
+        rGrd.addColorStop(1, `rgba(255,85,0,0)`);
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.arc(0,0, R1, radarAngle - sweepSpan, radarAngle);
+        ctx.closePath();
+        ctx.fillStyle = rGrd; ctx.fill();
+
+        // Radar leading edge
+        G(O1, 8);
+        drawLine(0,0,
+          Math.cos(radarAngle)*R1, Math.sin(radarAngle)*R1,
+          `rgba(255,119,51,${0.7*alpha})`, 0.8);
+        NG();
+
+        // ── OUTER RING — 6 arcs, slow CW ──
+        ctx.save(); ctx.rotate(rA);
+        const GAP6 = 0.22;
+        for (let i=0; i<6; i++) {
+          const a = i * Math.PI/3;
+          G(O1, 10);
+          drawArc(0,0,R1, a+GAP6, a+Math.PI/3-GAP6, `rgba(255,85,0,${0.8*alpha})`, 1.2);
+          drawTick(0,0,R1-2, a+Math.PI/6, 6, `rgba(255,119,51,${0.7*alpha})`, 1.5);
+        }
+        NG();
+        ctx.restore();
+
+        // ── OUTER PERIMETER TICKS ──
+        for (let i=0; i<36; i++) {
+          const a = (i/36)*Math.PI*2 + rA*0.3;
+          const len = i%9===0 ? 5 : i%3===0 ? 3 : 1.5;
+          const op  = i%9===0 ? 0.6 : 0.2;
+          drawTick(0,0, R1+3, a, len, `rgba(255,85,0,${op*alpha})`, 0.8);
+        }
+
+        // ── MID RING — 4 arcs, fast CCW ──
+        ctx.save(); ctx.rotate(rB);
+        const GAP4 = 0.3;
+        for (let i=0; i<4; i++) {
+          const a = i*Math.PI/2 + Math.PI/4;
+          G(O1, 6);
+          drawArc(0,0,R2, a+GAP4, a+Math.PI/2-GAP4, `rgba(255,85,0,${0.55*alpha})`, 1);
+          // small pip at ends of each arc
+          drawTick(0,0,R2, a+GAP4-0.05, 4, `rgba(255,119,51,${0.5*alpha})`, 1);
+          drawTick(0,0,R2, a+Math.PI/2-GAP4+0.05, 4, `rgba(255,119,51,${0.5*alpha})`, 1);
+        }
+        NG();
+        ctx.restore();
+
+        // ── INNER RING — 3 arcs, fast CW ──
+        ctx.save(); ctx.rotate(rC);
+        for (let i=0; i<3; i++) {
+          const a = i * Math.PI*2/3;
+          G(O1, 8);
+          drawArc(0,0,R3, a+0.3, a+Math.PI*2/3-0.3, `rgba(255,119,51,${0.7*alpha})`, 1.5);
+        }
+        NG();
+        ctx.restore();
+
+        // ── INNERMOST RING — solid, pulsing ──
+        G(O1, 12 + idlePulse*8);
+        drawArc(0,0, R4, 0, Math.PI*2, `rgba(255,85,0,${(0.4+idlePulse*0.4)*alpha})`, 1);
+        NG();
+
+        // ── BRACKETS (sharp, outer) ──
+        G(O1, 12);
+        drawBrackets(0, 0, R1*0.82, `rgba(255,85,0,${0.9*alpha})`, 1.6, R1*0.28);
+        NG();
+
+        // ── CROSSHAIR LINES (longer in idle) ──
+        const ch = 16, gap = 6;
+        G(O2, 8);
+        ctx.strokeStyle = `rgba(255,119,51,${0.6*alpha})`; ctx.lineWidth = 0.8;
+        ctx.setLineDash([4,3]);
+        ctx.beginPath(); ctx.moveTo(-R1*0.9,0); ctx.lineTo(-gap,0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gap,0); ctx.lineTo(R1*0.9,0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,-R1*0.9); ctx.lineTo(0,-gap); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,gap); ctx.lineTo(0,R1*0.9); ctx.stroke();
+        ctx.setLineDash([]);
+        NG();
+
+        // ── HEX NODES — 6 small diamonds orbiting ──
+        ctx.save(); ctx.rotate(hexSpin);
+        for (let i=0; i<6; i++) {
+          const a   = i * Math.PI/3;
+          const hx  = Math.cos(a) * R2*1.05;
+          const hy  = Math.sin(a) * R2*1.05;
+          const sz  = 2.5 + (i%2)*1;
+          G(O2, 10);
+          drawDiamond(hx, hy, sz, `rgba(255,119,51,${0.8*alpha})`);
+          NG();
+        }
+        ctx.restore();
+
+        // ── CENTRE DIAMOND (pulsing) ──
+        G(O2, 16 + idlePulse*10);
+        drawDiamond(0, 0, 3.5 + idlePulse*2, `rgba(255,119,51,${alpha})`);
+        NG();
+
+        // ── HUD PANELS ──
+        // Left panel
+        ctx.textAlign = 'right';
+        G(O1, 5);
+        drawText('SCANNING',  -R1-8, -12, `rgba(255,85,0,${0.6*alpha})`, 7);
+        drawText('MODE:IDLE', -R1-8,  -2, `rgba(255,85,0,${0.5*alpha})`, 7);
+        drawText(idleDataStr,  -R1-8,   8, `rgba(255,119,51,${0.7*alpha})`, 7);
+        drawText('──────────',-R1-8,  16, OD, 6);
+        // Right panel
+        ctx.textAlign = 'left';
+        drawText('JARVIS v4.1', R1+8, -12, `rgba(255,119,51,${0.7*alpha})`, 7);
+        drawText('STA:ACTIVE', R1+8,  -2, `rgba(255,85,0,${0.55*alpha})`, 7);
+        drawText('PWR:' + Math.round(88+idlePulse*6) + '%', R1+8, 8, `rgba(255,85,0,${0.5*alpha})`, 7);
+        drawText('──────────', R1+8, 16, OD, 6);
+        // Bottom label
+        ctx.textAlign = 'center';
+        drawText('[ STANDBY ]', 0, R1+18, `rgba(255,85,0,${(0.4+idlePulse*0.3)*alpha})`, 7.5);
+        NG();
+
+        ctx.restore();
+      }
+
+      // ═══════════════════════════════════════════
+      // MODE: CLICK — target lock explosion
+      // ═══════════════════════════════════════════
+      function drawClick(now) {
+        if (!clickPlaying) return;
+
+        const elapsed = now - clickStart;
+
+        // Only two phases now — rings close in, then HOLD locked forever until mouse moves
+        // 0.0-0.3: rings close in
+        // 0.3+:    locked state holds indefinitely until mousemove clears clickPlaying
+
+        const raw     = Math.min(elapsed / (CLICK_DUR * 0.65), 1);
+        const phase   = raw < (0.3/0.65) ? 0 : 1;
+        const pt      = phase === 0 ? raw / (0.3/0.65) : (raw - (0.3/0.65)) / (1 - (0.3/0.65));
+        const ep      = easeOut(pt);
+
+        const x = clickX, y = clickY;
+        ctx.save(); ctx.translate(x, y);
+
+        if (phase === 0) {
+          // ── RINGS CLOSE IN ──
+          // 3 concentric rings shrink from outside in
+          const radii = [80, 55, 30];
+          radii.forEach((maxR, i) => {
+            const delay = i * 0.15;
+            const localT = Math.max(0, Math.min((pt - delay) / (1 - delay), 1));
+            const r = maxR * (1 - easeOut(localT)) + 14;
+            const op = localT < 0.1 ? localT*10 : 1;
+            G(O1, 12);
+            drawArc(0,0, r, 0, Math.PI*2, `rgba(255,85,0,${0.7*op})`, 1.5 - i*0.3);
+            NG();
+            // ticks on each ring
+            for (let j=0; j<4; j++) {
+              drawTick(0,0, r, j*Math.PI/2, 8-i*2, `rgba(255,119,51,${0.8*op})`, 1.5);
+            }
+          });
+          // brackets snap inward
+          G(O1, 14);
+          drawBrackets(0, 0, 30 * (1 - ep*0.35), `rgba(255,119,51,${ep})`, 2, 14);
+          NG();
+        }
+
+        if (phase === 1) {
+          // ── LOCKED — everything bright and static ──
+          const pulse = Math.sin(now * 0.012) * 0.5 + 0.5;
+
+          // Outer pulsing ring
+          G(O1, 20 + pulse*10);
+          drawArc(0,0, 36, 0, Math.PI*2, `rgba(255,85,0,${0.5+pulse*0.3})`, 1.8);
+          NG();
+
+          // Inner rings
+          G(O2, 14);
+          drawArc(0,0, 22, 0, Math.PI*2, `rgba(255,119,51,${0.6+pulse*0.2})`, 1.2);
+          drawArc(0,0, 12, 0, Math.PI*2, `rgba(255,119,51,${0.4})`, 0.8);
+          NG();
+
+          // 8-point ticks
+          G(O1, 10);
+          for (let j=0; j<8; j++) {
+            drawTick(0,0, 36, j*Math.PI/4, 10, `rgba(255,119,51,${0.8})`, 1.8);
+          }
+          NG();
+
+          // Corner brackets tight
+          G(O2, 16);
+          drawBrackets(0, 0, 26, O2, 2.2, 12);
+          NG();
+
+          // Centre diamond
+          G(O2, 20 + pulse*8);
+          drawDiamond(0, 0, 4 + pulse*2.5, O2);
+          NG();
+
+          // ── DATA BURST LINES radiating out ──
+          const numLines = 6;
+          for (let j=0; j<numLines; j++) {
+            const a    = j * Math.PI/3 + pt * 0.5;
+            const len  = 40 + j*8;
+            const op   = (1-pt) * 0.5;
+            G(O1, 5);
+            drawLine(0,0, Math.cos(a)*len, Math.sin(a)*len,
+                     `rgba(255,85,0,${op})`, 0.6);
+            // tiny label at end
+            ctx.save();
+            ctx.translate(Math.cos(a)*(len+6), Math.sin(a)*(len+6));
+            drawText(rndData().slice(0,6), 0, 3, `rgba(255,85,0,${op*0.8})`, 6, 'center');
+            ctx.restore();
+            NG();
+          }
+
+          // LOCK ON text
+          G(O1, 14 + pulse*8);
+          drawText('[ TARGET LOCKED ]', 0, 52, `rgba(255,119,51,${0.7+pulse*0.3})`, 8, 'center');
+          drawText('IMPACT CONFIRMED', 0, 63, `rgba(255,85,0,${0.5*ep})`, 7, 'center');
+          NG();
+        }
+
+        ctx.restore();
+        // Note: no auto-end — click stays locked until mousemove clears it
+      }
+
+      // ─────────────────────────────────────────
+      // MAIN LOOP
+      // ─────────────────────────────────────────
+      function loop(now) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Smooth cursor to mouse
+        const prevCx = cx, prevCy = cy;
+        cx += (mx - cx) * 0.15;
+        cy += (my - cy) * 0.15;
+        moveSpeed = Math.hypot(cx - prevCx, cy - prevCy);
+
+        // Mode transition
+        modeT = Math.min(modeT + 0.04, 1);
+
+        // Always advance shared angle accumulators
+        rA += 0.008; rB -= 0.014; rC += 0.032; rD += 0.006;
+
+        if (mode === 'moving' && cx > -200) {
+          drawMoving(cx, cy, now);
+        } else if (mode === 'idle' && cx > -200) {
+          drawIdle(cx, cy, now);
+        }
+
+        // Click animation draws on top, at fixed click coordinates
+        if (clickPlaying) drawClick(now);
+
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // ─────────────────────────────────────────
+      // EVENTS
+      // ─────────────────────────────────────────
+      function setMode(m) {
+        if (mode !== m) { mode = m; modeT = 0; }
+      }
+
+      function scheduleIdle() {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(function() { setMode('idle'); }, 700);
+      }
+
+      document.addEventListener('mousemove', function(e) {
+        prevMx = mx; prevMy = my;
+        mx = e.clientX; my = e.clientY;
+        const dx = mx - prevMx, dy = my - prevMy;
+        if (Math.abs(dx) + Math.abs(dy) > 1) moveAngle = Math.atan2(dy, dx);
+        // Dismiss click lock the moment the cursor moves
+        if (clickPlaying) {
+          clickPlaying = false;
+          modeT = 0;
+        }
+        if (mode === 'idle') setMode('moving');
+        scheduleIdle();
+      });
+
+      document.addEventListener('mousedown', function(e) {
+        clearTimeout(idleTimer);
+        clickX = e.clientX; clickY = e.clientY;
+        clickStart   = performance.now();
+        clickPlaying = true;
+        if (mode === 'idle') setMode('moving');
+        // Do NOT schedule idle while click is locked — stays until mouse moves
+      });
+
+      document.addEventListener('mouseup', function() {
+        // Only schedule idle if not in a held click lock
+        if (!clickPlaying) scheduleIdle();
+      });
+
+    })();
+</script>
+
+<script>
+// Clock
+function tick(){document.getElementById('clock').textContent=new Date().toTimeString().slice(0,8);}
+setInterval(tick,1000);tick();
+
+// Coords
+document.addEventListener('mousemove',e=>{document.getElementById('xy').textContent='X:'+e.clientX+' Y:'+e.clientY;});
+
+// Tooltip
+const tip=document.getElementById('tooltip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>tip.classList.add('show'));
+  el.addEventListener('mousemove',e=>{tip.textContent=el.dataset.tip;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-24)+'px';});
+  el.addEventListener('mouseleave',()=>tip.classList.remove('show'));
+});
+
+// Tabs
+function switchTab(el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');}
+
+// File list
+document.querySelectorAll('.file-list .file-item').forEach(f=>{
+  f.addEventListener('click',()=>{document.querySelectorAll('.file-list .file-item').forEach(x=>x.classList.remove('on'));f.classList.add('on');});
+});
+
+// Actions
+function act(name){addLog('ACT: '+name.toUpperCase(),'rgba(255,119,51,.85)');}
+
+// Scan log
+function addLog(msg,col){
+  const log=document.getElementById('scan-log');
+  const ts=new Date().toTimeString().slice(0,8);
+  const el=document.createElement('div');
+  el.style.color=col||'rgba(255,255,255,.28)';
+  el.textContent='['+ts+'] '+msg;
+  log.insertBefore(el,log.firstChild);
+  if(log.children.length>18)log.removeChild(log.lastChild);
+}
+setInterval(()=>{
+  const msgs=[
+    ['Genome index update','rgba(80,255,140,.6)'],
+    ['Cortisol recheck nominal','rgba(255,255,255,.28)'],
+    ['Neural delta within range','rgba(255,255,255,.28)'],
+    ['SpO₂ stable — 98%','rgba(80,255,140,.6)'],
+    ['ECG P-wave normal','rgba(255,255,255,.28)'],
+    ['DNA strand read complete','rgba(80,255,140,.6)'],
+  ];
+  const m=msgs[Math.floor(Math.random()*msgs.length)];
+  addLog(m[0],m[1]);
+},5200);
+
+// Live vitals
+let hr=72,rr=14,cort=14.2;
+setInterval(()=>{
+  hr=Math.max(58,Math.min(96,hr+(Math.random()-.5)*4));
+  rr=Math.max(12,Math.min(20,rr+(Math.random()-.5)*1.5));
+  cort=Math.max(10,Math.min(22,cort+(Math.random()-.5)*.5));
+  const hrR=Math.round(hr),rrR=Math.round(rr);
+  document.getElementById('hr-v').textContent=hrR;
+  document.getElementById('hr-top').textContent=hrR;
+  document.getElementById('hr-b').style.width=(hr/120*100)+'%';
+  document.getElementById('rr-v').textContent=rrR;
+  document.getElementById('rr-b').style.width=(rrR/25*100)+'%';
+  document.getElementById('cort-v').textContent=cort.toFixed(1);
+  document.getElementById('cort-b').style.width=(cort/30*100)+'%';
+  document.getElementById('gluc-v').textContent=Math.round(90+(Math.random()-.5)*14)+' mg/dL';
+},1900);
+
+// Neural waves
+const nw=[
+  {bar:'nw-a',val:'nw-av',v:72},{bar:'nw-b',val:'nw-bv',v:58},
+  {bar:'nw-g',val:'nw-gv',v:34},{bar:'nw-d',val:'nw-dv',v:18},{bar:'nw-t',val:'nw-tv',v:45}
+];
+setInterval(()=>{
+  nw.forEach(w=>{
+    w.v=Math.max(5,Math.min(95,w.v+(Math.random()-.5)*7));
+    document.getElementById(w.bar).style.width=w.v+'%';
+    document.getElementById(w.val).textContent=Math.round(w.v);
+  });
+},1300);
+
+// ECG canvas
+(function(){
+  const c=document.getElementById('ecg-canvas'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const pts=[];let phase=0;
+  function ecgVal(p){
+    const t=(p%1+1)%1;
+    if(t<.10)return Math.sin(t/.10*Math.PI)*.08;
+    if(t<.20)return 0;
+    if(t<.22)return -Math.sin((t-.2)/.02*Math.PI)*.15;
+    if(t<.26)return Math.sin((t-.22)/.04*Math.PI)*.95;
+    if(t<.30)return -Math.sin((t-.26)/.04*Math.PI)*.2;
+    if(t<.35)return 0;
+    if(t<.55)return Math.sin((t-.35)/.2*Math.PI)*.22;
+    return 0;
+  }
+  for(let i=0;i<W;i++)pts.push(ecgVal(i/W*2));
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // grid
+    ctx.strokeStyle='rgba(255,85,0,.055)';ctx.lineWidth=.5;
+    for(let x=0;x<W;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=12){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // wave
+    ctx.shadowColor='#ff5500';ctx.shadowBlur=7;
+    ctx.beginPath();
+    for(let i=0;i<W;i++){
+      const y=H/2-pts[(i+Math.floor(phase))%pts.length]*(H*.42);
+      i===0?ctx.moveTo(i,y):ctx.lineTo(i,y);
+    }
+    ctx.strokeStyle='#ff5500';ctx.lineWidth=1.4;ctx.stroke();ctx.shadowBlur=0;
+    // tip dot
+    const dy=H/2-pts[(W-1+Math.floor(phase))%pts.length]*(H*.42);
+    ctx.shadowColor='#ff7733';ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(W-1,dy,2.5,0,Math.PI*2);
+    ctx.fillStyle='#ff7733';ctx.fill();ctx.shadowBlur=0;
+  }
+  setInterval(()=>{phase=(phase+2.2)%pts.length;draw();},28);
+  draw();
+})();
+
+// Body wireframe canvas
+(function(){
+  const wrap=document.querySelector('.scan-area');
+  const c=document.getElementById('body-canvas');
+  function resize(){c.width=wrap.clientWidth;c.height=wrap.clientHeight;}
+  resize();window.addEventListener('resize',resize);
+  const ctx=c.getContext('2d');
+  const organs=[
+    {name:'BRAIN',   nx:0,   ny:.055,r:19,col:'rgba(80,180,255,.55)', pulse:true},
+    {name:'HEART',   nx:-.11,ny:.275,r:11,col:'rgba(255,85,0,.75)',   pulse:true},
+    {name:'LUNGS',   nx:.13, ny:.285,r:10,col:'rgba(80,255,200,.45)', pulse:false},
+    {name:'LIVER',   nx:.08, ny:.39, r:11,col:'rgba(255,150,40,.48)', pulse:false},
+    {name:'KIDNEYS', nx:.13, ny:.47, r:8, col:'rgba(80,180,255,.42)', pulse:false},
+    {name:'GUT',     nx:0,   ny:.52, r:13,col:'rgba(255,119,51,.36)', pulse:false},
+  ];
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    t+=0.022;
+    const W=c.width,H=c.height,cx=W/2;
+    const cTop=H*.055,bodyH=H*.9;
+    const bx=nx=>cx+nx*W*.22, by=ny=>cTop+ny*bodyH;
+    // ambient
+    const ag=ctx.createRadialGradient(cx,H*.5,5,cx,H*.5,W*.4);
+    ag.addColorStop(0,'rgba(255,85,0,.04)');ag.addColorStop(1,'rgba(255,85,0,0)');
+    ctx.fillStyle=ag;ctx.fillRect(0,0,W,H);
+    // wireframe
+    ctx.shadowColor='#ff5500';ctx.shadowBlur=9;
+    ctx.strokeStyle='rgba(255,85,0,.52)';ctx.lineWidth=1.1;
+    const headR=bodyH*.072;
+    // head
+    ctx.beginPath();ctx.arc(cx,by(.055),headR,0,Math.PI*2);ctx.stroke();
+    // neck
+    ctx.beginPath();
+    ctx.moveTo(cx-headR*.32,by(.115));ctx.lineTo(cx-headR*.32,by(.17));
+    ctx.moveTo(cx+headR*.32,by(.115));ctx.lineTo(cx+headR*.32,by(.17));ctx.stroke();
+    const sw=W*.185,tw=W*.115;
+    // shoulders
+    ctx.beginPath();ctx.moveTo(cx-sw,by(.19));ctx.lineTo(cx+sw,by(.19));ctx.stroke();
+    // left arm + forearm
+    ctx.beginPath();ctx.moveTo(cx-sw,by(.19));ctx.bezierCurveTo(cx-sw*1.18,by(.32),cx-sw*1.12,by(.46),cx-sw*.98,by(.59));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-sw*.98,by(.59));ctx.bezierCurveTo(cx-sw*.92,by(.68),cx-sw*.82,by(.74),cx-sw*.72,by(.77));ctx.stroke();
+    // right arm + forearm
+    ctx.beginPath();ctx.moveTo(cx+sw,by(.19));ctx.bezierCurveTo(cx+sw*1.18,by(.32),cx+sw*1.12,by(.46),cx+sw*.98,by(.59));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+sw*.98,by(.59));ctx.bezierCurveTo(cx+sw*.92,by(.68),cx+sw*.82,by(.74),cx+sw*.72,by(.77));ctx.stroke();
+    // torso left
+    ctx.beginPath();ctx.moveTo(cx-sw,by(.19));ctx.bezierCurveTo(cx-tw*1.12,by(.26),cx-tw,by(.34),cx-tw*.88,by(.44));ctx.bezierCurveTo(cx-tw*.84,by(.54),cx-tw*.9,by(.59),cx-tw*.95,by(.63));ctx.stroke();
+    // torso right
+    ctx.beginPath();ctx.moveTo(cx+sw,by(.19));ctx.bezierCurveTo(cx+tw*1.12,by(.26),cx+tw,by(.34),ctx.lineTo&&cx+tw*.88,by(.44));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+sw,by(.19));ctx.bezierCurveTo(cx+tw*1.12,by(.26),cx+tw,by(.34),cx+tw*.88,by(.44));ctx.bezierCurveTo(cx+tw*.84,by(.54),cx+tw*.9,by(.59),cx+tw*.95,by(.63));ctx.stroke();
+    // hips
+    ctx.beginPath();ctx.moveTo(cx-tw*.95,by(.63));ctx.lineTo(cx+tw*.95,by(.63));ctx.stroke();
+    // legs
+    ctx.beginPath();ctx.moveTo(cx-tw*.95,by(.63));ctx.bezierCurveTo(cx-tw*.7,by(.82),cx-tw*.62,by(.88),cx-tw*.58,by(.94));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+tw*.95,by(.63));ctx.bezierCurveTo(cx+tw*.7,by(.82),cx+tw*.62,by(.88),cx+tw*.58,by(.94));ctx.stroke();
+    // inner leg lines
+    ctx.strokeStyle='rgba(255,85,0,.25)';ctx.lineWidth=.7;
+    ctx.beginPath();ctx.moveTo(cx-tw*.2,by(.63));ctx.lineTo(cx-tw*.1,by(.94));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+tw*.2,by(.63));ctx.lineTo(cx+tw*.1,by(.94));ctx.stroke();
+    ctx.shadowBlur=0;
+    // skeleton hints
+    ctx.strokeStyle='rgba(255,85,0,.16)';ctx.lineWidth=.7;
+    ctx.beginPath();ctx.moveTo(cx,by(.17));ctx.lineTo(cx,by(.63));ctx.stroke();
+    [.22,.275,.33].forEach((ry,i)=>{
+      const rw=tw*(0.92-i*.1);
+      ctx.beginPath();ctx.moveTo(cx,by(ry));ctx.bezierCurveTo(cx-rw*.4,by(ry+.01),cx-rw*.9,by(ry+.02),cx-rw,by(ry+.025));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cx,by(ry));ctx.bezierCurveTo(cx+rw*.4,by(ry+.01),cx+rw*.9,by(ry+.02),cx+rw,by(ry+.025));ctx.stroke();
+    });
+    // scan grid
+    ctx.strokeStyle='rgba(255,85,0,.05)';ctx.lineWidth=.5;
+    for(let gx=cx-W*.19;gx<cx+W*.2;gx+=14){ctx.beginPath();ctx.moveTo(gx,cTop);ctx.lineTo(gx,cTop+bodyH);ctx.stroke();}
+    // organs
+    organs.forEach(o=>{
+      const ox=bx(o.nx),oy=by(o.ny);
+      const p=o.pulse?(Math.sin(t*2.2+o.ny*8)*.28+.75):1;
+      ctx.shadowColor=o.col.replace(/[\d.]+\)$/,'1)');ctx.shadowBlur=o.pulse?14*p:7;
+      ctx.beginPath();ctx.arc(ox,oy,o.r*p,0,Math.PI*2);
+      ctx.fillStyle=o.col.replace(/[\d.]+\)$/,(.14*p)+')');ctx.fill();
+      ctx.strokeStyle=o.col.replace(/[\d.]+\)$/,(.82*p)+')');ctx.lineWidth=1.1;ctx.stroke();
+      ctx.shadowBlur=0;
+      const side=o.nx>=0?1:-1;
+      const lx1=ox+side*(o.r+5),lx2=ox+side*(o.r+38);
+      ctx.strokeStyle='rgba(255,85,0,.24)';ctx.lineWidth=.65;
+      ctx.beginPath();ctx.moveTo(lx1,oy);ctx.lineTo(lx2,oy);ctx.lineTo(lx2+side*8,oy);ctx.stroke();
+      ctx.font='6.5px "Share Tech Mono",monospace';
+      ctx.fillStyle='rgba(255,119,51,.72)';ctx.textAlign=side>0?'left':'right';
+      ctx.fillText(o.name,lx2+side*10,oy+2.5);ctx.textAlign='left';
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// DNA helix
+(function(){
+  const c=document.getElementById('dna-canvas'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const BASES=['A','T','C','G'];
+  const COLS={'A':'rgba(255,85,0,.88)','T':'rgba(255,119,51,.65)','C':'rgba(255,200,80,.6)','G':'rgba(255,60,0,.75)'};
+  let t=0;
+  const N=28;
+  function draw(){
+    ctx.clearRect(0,0,W,H);t+=0.026;
+    const cx=W/2,step=H/N;
+    for(let i=0;i<N;i++){
+      const py=i*step+step/2,amp=W*.36,freq=Math.PI*2/N*3;
+      const p1=freq*i+t,p2=p1+Math.PI;
+      const x1=cx+Math.cos(p1)*amp,x2=cx+Math.cos(p2)*amp;
+      const d1=(Math.cos(p1)+1)*.5,d2=(Math.cos(p2)+1)*.5;
+      ctx.shadowColor='#ff5500';
+      ctx.shadowBlur=5*d1;ctx.beginPath();ctx.arc(x1,py,2.4+d1*1.4,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,85,0,${.38+d1*.55})`;ctx.fill();
+      ctx.shadowBlur=5*d2;ctx.beginPath();ctx.arc(x2,py,2.4+d2*1.4,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,119,51,${.38+d2*.55})`;ctx.fill();
+      ctx.shadowBlur=0;
+      const avg=(d1+d2)*.5;
+      if(avg>.32){
+        const base=BASES[i%4];
+        ctx.strokeStyle=COLS[base].replace(/[\d.]+\)$/,(avg*.62)+')');
+        ctx.lineWidth=avg*1.3;ctx.beginPath();ctx.moveTo(x1,py);ctx.lineTo(x2,py);ctx.stroke();
+        if(avg>.62){ctx.font='5.5px "Share Tech Mono",monospace';ctx.fillStyle=COLS[base].replace(/[\d.]+\)$/,avg+')');ctx.textAlign='center';ctx.fillText(base,cx,py+2);}
+      }
+    }
+    // backbone curves
+    for(let pass=0;pass<2;pass++){
+      ctx.beginPath();
+      for(let i=0;i<N;i++){
+        const py=i*step+step/2,amp=W*.36,freq=Math.PI*2/N*3;
+        const phase=freq*i+t+(pass?Math.PI:0);
+        const px=cx+Math.cos(phase)*amp;
+        i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+      }
+      ctx.strokeStyle=pass?'rgba(255,119,51,.17)':'rgba(255,85,0,.2)';
+      ctx.lineWidth=.8;ctx.stroke();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// Genome scroll
+(function(){
+  const el=document.getElementById('genome-scroll');
+  const b='ATCG',cols={A:'g-a',T:'g-t',C:'g-c',G:'g-g'};
+  function gl(){let h='';for(let i=0;i<34;i++){const c=b[Math.floor(Math.random()*4)];h+=`<span class="${cols[c]}">${c}</span>`;}return h;}
+  for(let i=0;i<9;i++){const d=document.createElement('div');d.innerHTML=gl();el.appendChild(d);}
+  setInterval(()=>{
+    const d=document.createElement('div');d.innerHTML=gl();
+    el.insertBefore(d,el.firstChild);if(el.children.length>14)el.removeChild(el.lastChild);
+  },380);
+})();
+</script>
+
+</body>
+</html>

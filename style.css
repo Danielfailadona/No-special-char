@@ -85,6 +85,74 @@ body::before {
   margin-bottom: 30px;
   border-bottom: 2px solid rgba(255,85,0,0.35);
   padding-bottom: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Nav Toggle (Fancy Cursor) */
+.nav-toggle {
+  display: flex;
+  align-items: center;
+  margin-right: 20px;
+  padding-right: 20px;
+  border-right: 1px solid rgba(255,85,0,0.22);
+}
+
+.nav-toggle .toggle-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.nav-toggle .toggle-switch {
+  position: relative;
+  width: 45px;
+  height: 24px;
+  background: rgba(255,85,0,0.3);
+  border: 1px solid rgba(255,85,0,0.5);
+  border-radius: 13px;
+  margin-right: 10px;
+  transition: background 0.3s ease;
+}
+
+.nav-toggle .toggle-switch:before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: var(--orange);
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.3s ease;
+  box-shadow: var(--glow-orange);
+}
+
+.nav-toggle .toggle-label input[type="checkbox"] {
+  display: none;
+}
+
+.nav-toggle .toggle-label input[type="checkbox"]:checked + .toggle-switch {
+  background: rgba(255,85,0,0.6);
+}
+
+.nav-toggle .toggle-label input[type="checkbox"]:checked + .toggle-switch:before {
+  transform: translateX(21px);
+}
+
+.nav-toggle .toggle-text {
+  font-family: var(--font-mono);
+  color: var(--text-mid);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.nav-toggle .toggle-text i {
+  margin-right: 6px;
+  color: var(--orange);
 }
 
 .tab-btn {
@@ -158,7 +226,7 @@ body::before {
 /* Header */
 header {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
   padding-bottom: 30px;
   border-bottom: 1px solid rgba(255,85,0,0.35);
   position: relative;
@@ -195,7 +263,6 @@ header h1 i {
   font-size: 0.9rem;
   letter-spacing: 0.1em;
 }
-
 /* Converter Box */
 .converter-box {
   background: var(--black-card);
@@ -1110,11 +1177,45 @@ body { cursor: none; }
 
   .tab-navigation {
     flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Nav toggle on mobile */
+  .nav-toggle {
+    margin-right: 0;
+    padding-right: 0;
+    border-right: none;
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,85,0,0.22);
+  }
+
+  .nav-toggle .toggle-text {
+    font-size: 0.75rem;
+  }
+
+  .nav-toggle .toggle-switch {
+    width: 45px;
+    height: 24px;
+  }
+
+  .nav-toggle .toggle-switch:before {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nav-toggle .toggle-label input[type="checkbox"]:checked + .toggle-switch:before {
+    transform: translateX(21px);
   }
 
   .tab-btn {
     padding: 10px 15px;
     font-size: 0.6rem;
+    flex: 1;
+    min-width: 100px;
+    justify-content: center;
   }
 
   .conversion-rule {
@@ -1147,4 +1248,309 @@ body { cursor: none; }
     width: 100%;
     justify-content: center;
   }
+
+  /* Hide JARVIS cursor on mobile - use native touch */
+  #jarvis-canvas {
+    display: none;
+  }
+
+  body {
+    cursor: auto;
+  }
+
+  /* Adjust HUD corners for mobile */
+  .hud-corner {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Better touch targets */
+  .tab-btn,
+  .example-btn,
+  .clear-btn,
+  .convert-btn,
+  .copy-btn,
+  .reset-patterns-btn {
+    min-height: 44px; /* Apple HIG minimum touch target */
+  }
+
+  /* Adjust textarea for mobile */
+  textarea {
+    font-size: 16px; /* Prevents zoom on iOS */
+    min-height: 150px;
+  }
+
+  /* Adjust header for small screens */
+  header h1 {
+    font-size: 1.6rem;
+  }
+
+  header h1 i {
+    font-size: 1.2rem;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+  }
+
+  /* Adjust patterns section */
+  #patternsInput {
+    font-size: 14px;
+  }
+
+  /* Adjust stats display */
+  .stat {
+    font-size: 0.8rem;
+  }
+
+  .stat i {
+    font-size: 1rem;
+  }
+
+  /* Debug log adjustments */
+  .debug-log {
+    font-size: 0.7rem;
+    max-height: 300px;
+  }
+
+  /* Conversion rules adjustments */
+  .conversion-rule {
+    padding: 12px;
+  }
+
+  .conversion-rule input {
+    font-size: 14px;
+  }
+
+  /* Ticker adjustments */
+  .ticker {
+    padding: 0.5rem 0;
+  }
+
+  .ticker-item {
+    font-size: 0.55rem;
+    padding: 0 1rem;
+    gap: 0.8rem;
+  }
+}
+
+/* Extra small devices (phones, 480px and below) */
+@media (max-width: 480px) {
+  .container {
+    padding: 10px;
+  }
+
+  header h1 {
+    font-size: 1.4rem;
+  }
+
+  .tab-navigation {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Nav toggle full width on small phones */
+  .nav-toggle {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid rgba(255,85,0,0.22);
+    padding-bottom: 10px;
+    margin-bottom: 5px;
+  }
+
+  .nav-toggle .toggle-label {
+    justify-content: center;
+  }
+
+  .nav-toggle .toggle-text {
+    font-size: 0.7rem;
+  }
+
+  .nav-toggle .toggle-switch {
+    width: 40px;
+    height: 22px;
+  }
+
+  .nav-toggle .toggle-switch:before {
+    width: 16px;
+    height: 16px;
+  }
+
+  .nav-toggle .toggle-label input[type="checkbox"]:checked + .toggle-switch:before {
+    transform: translateX(18px);
+  }
+
+  .tab-btn {
+    padding: 8px 12px;
+    font-size: 0.55rem;
+    width: 100%;
+    flex: none;
+    min-width: auto;
+  }
+
+  .tab-btn i {
+    font-size: 0.8rem;
+  }
+
+  .converter-box {
+    padding: 20px 15px;
+  }
+
+  .section-header h2 {
+    font-size: 1rem;
+  }
+
+  /* Stack example buttons vertically */
+  .examples {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .example-btn,
+  .clear-btn {
+    width: 100%;
+  }
+
+  /* Adjust input section */
+  textarea {
+    padding: 15px;
+    font-size: 14px;
+  }
+
+  /* Patterns section */
+  .patterns-section {
+    padding: 15px;
+  }
+
+  /* Output section */
+  .output-text {
+    font-size: 14px;
+    min-height: 150px;
+  }
+
+  /* Stats - smaller on mobile */
+  .stats {
+    gap: 10px;
+  }
+
+  .stat {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+  }
+
+  /* Conversion rules tab */
+  .conversion-rules-section {
+    padding: 20px 15px;
+  }
+
+  .conversion-hint {
+    font-size: 0.75rem;
+  }
+
+  /* Debug tab */
+  .debug-section {
+    padding: 20px 15px;
+  }
+
+  .debug-section h2 {
+    font-size: 1rem;
+  }
+
+  /* Footer */
+  footer {
+    font-size: 0.7rem;
+    padding: 20px 10px;
+  }
+
+  /* Adjust HUD corners */
+  .hud-corner {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* Landscape orientation on mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+  .converter-box {
+    padding: 20px;
+  }
+
+  textarea {
+    min-height: 100px;
+  }
+
+  .output-text {
+    min-height: 100px;
+  }
+
+  header {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+  }
+
+  header h1 {
+    font-size: 1.8rem;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  /* Remove hover effects on touch devices */
+  .tab-btn:hover,
+  .example-btn:hover,
+  .clear-btn:hover,
+  .convert-btn:hover,
+  .copy-btn:hover {
+    transform: none;
+  }
+
+  /* Add active state for better feedback */
+  .tab-btn:active,
+  .example-btn:active,
+  .clear-btn:active,
+  .convert-btn:active,
+  .copy-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Larger touch targets */
+  .toggle-switch {
+    width: 60px;
+    height: 30px;
+  }
+
+  .toggle-switch:before {
+    width: 24px;
+    height: 24px;
+  }
+
+  .toggle-label input[type="checkbox"]:checked + .toggle-switch:before {
+    transform: translateX(30px);
+  }
+}
+
+/* Prevent text size adjustment on orientation change */
+html {
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+}
+
+/* Smooth scrolling for mobile */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Prevent horizontal scroll */
+body {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+}
+
+/* Ensure images/media don't overflow */
+img, video, canvas {
+  max-width: 100%;
+  height: auto;
 }

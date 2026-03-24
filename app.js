@@ -106,7 +106,7 @@ function Ticker() {
 }
 
 // TabNavigation Component
-function TabNavigation({ activeTab, onTabChange, badgeCount }) {
+function TabNavigation({ activeTab, onTabChange, badgeCount, fancyCursor, setFancyCursor }) {
   const tabs = [
     { id: 'converter', icon: 'fa-keyboard', label: 'Converter' },
     { id: 'conversion-rules', icon: 'fa-exchange-alt', label: 'Conversion Rules' },
@@ -114,6 +114,21 @@ function TabNavigation({ activeTab, onTabChange, badgeCount }) {
   ];
 
   return React.createElement('div', { className: 'tab-navigation' },
+    // Fancy Cursor Toggle
+    React.createElement('div', { className: 'nav-toggle' },
+      React.createElement('label', { className: 'toggle-label' },
+        React.createElement('input', {
+          type: 'checkbox',
+          checked: fancyCursor,
+          onChange: (e) => setFancyCursor(e.target.checked)
+        }),
+        React.createElement('span', { className: 'toggle-switch' }),
+        React.createElement('span', { className: 'toggle-text' },
+          React.createElement('i', { className: 'fas fa-mouse-pointer' }), ' Fancy Cursor'
+        )
+      )
+    ),
+    // Tab Buttons
     ...tabs.map((tab) =>
       React.createElement('button', {
         key: tab.id,
@@ -195,12 +210,20 @@ function InputSection({ inputText, setInputText, charCount, onExample, onClear }
 
 // PatternsSection Component
 function PatternsSection({ patterns, setPatterns, removeEmojis, setRemoveEmojis, onReset }) {
+  // Local state for input field to allow free typing
+  const [inputValue, setInputValue] = React.useState('');
+
   // Helper to display patterns with visible spaces
   const displayPatterns = patterns.map(p => {
-    if (p === ' ') return '␣';  // Single space symbol
-    if (/^ +$/.test(p)) return `␣×${p.length}`;  // Multiple spaces
+    if (p === ' ') return '[space]';  // Single space
+    if (/^ +$/.test(p)) return `[${p.length} spaces]`;  // Multiple spaces
     return p;
   }).join(', ');
+
+  // Update local state when patterns prop changes
+  React.useEffect(() => {
+    setInputValue(displayPatterns);
+  }, [displayPatterns]);
 
   return React.createElement('div', { className: 'patterns-section' },
     React.createElement('div', { className: 'section-header' },
@@ -219,29 +242,30 @@ function PatternsSection({ patterns, setPatterns, removeEmojis, setRemoveEmojis,
     React.createElement('input', {
       type: 'text',
       id: 'patternsInput',
-      placeholder: 'Enter patterns separated by commas (use " " for spaces)',
-      value: displayPatterns,
+      placeholder: 'Enter patterns separated by commas (e.g., *, **, #, [space])',
+      value: inputValue,
       onChange: (e) => {
-        // Split by comma but preserve spaces as valid patterns
-        const rawPatterns = e.target.value.split(',');
-        // Convert display symbols back to actual spaces
+        const newValue = e.target.value;
+        setInputValue(newValue);
+        
+        // Split by comma
+        const rawPatterns = newValue.split(',');
+        // Process each pattern
         const processedPatterns = rawPatterns.map(p => {
-          // Trim the pattern first
-          const trimmed = p.trim();
-          // Check if it's a space symbol representation
-          if (trimmed === '␣') return ' ';
-          const multiSpaceMatch = trimmed.match(/^␣×(\d+)$/);
+          // Check for [space] notation
+          if (p.trim().toLowerCase() === '[space]') {
+            return ' ';
+          }
+          // Check for [N spaces] notation
+          const multiSpaceMatch = p.trim().toLowerCase().match(/^\[(\d+)\s+spaces\]$/);
           if (multiSpaceMatch) {
             return ' '.repeat(parseInt(multiSpaceMatch[1], 10));
           }
-          // If it's only spaces (or empty), keep it as-is (spaces are valid patterns)
-          if (/^ *$/.test(p)) {
-            return p;
-          }
-          // Otherwise trim whitespace
-          return trimmed;
-        }).filter(p => p.length > 0); // Only remove truly empty strings
+          // Regular pattern - trim whitespace
+          return p.trim();
+        }).filter(p => p.length > 0); // Remove empty strings
         setPatterns(processedPatterns);
+        console.log('Patterns updated:', processedPatterns);
       }
     }),
     React.createElement('div', { className: 'toggle-container' },
@@ -514,6 +538,7 @@ function App() {
   const [debugLogs, setDebugLogs] = useState([]);
   const [debugCount, setDebugCount] = useState(0);
   const [conversionRules, setConversionRules] = useState([]);
+  const [fancyCursor, setFancyCursor] = useState(true);
 
   const defaultRules = [
     { from: ' ', to: '' },
@@ -538,6 +563,17 @@ function App() {
     addDebugLog('Page loaded, DOM ready', 'info');
     setConversionRules(defaultRules);
   }, []);
+
+  // Toggle fancy cursor visibility
+  useEffect(() => {
+    const canvas = document.getElementById('jarvis-canvas');
+    if (canvas) {
+      canvas.style.display = fancyCursor ? 'block' : 'none';
+    }
+    // Also toggle body cursor style
+    document.body.style.cursor = fancyCursor ? 'none' : 'auto';
+    addDebugLog(`Fancy cursor ${fancyCursor ? 'enabled' : 'disabled'}`, 'info');
+  }, [fancyCursor]);
 
   const handleTabChange = useCallback((tab) => {
     setActiveTab(tab);
@@ -684,7 +720,9 @@ function App() {
     React.createElement(TabNavigation, {
       activeTab: activeTab,
       onTabChange: handleTabChange,
-      badgeCount: debugCount
+      badgeCount: debugCount,
+      fancyCursor: fancyCursor,
+      setFancyCursor: setFancyCursor
     }),
     React.createElement(Header, null),
 
