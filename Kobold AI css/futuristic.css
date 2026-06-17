@@ -1,0 +1,1505 @@
+/*
+╔══════════════════════════════════════════════════════════════════════════════╗
+║        KOBOLDAI LITE — NEXUS ORANGE  |  Futuristic Glowing Orange Theme     ║
+║        Compatible with: Classic · Aesthetic · Corpo themes                  ║
+║                                                                              ║
+║  HOW TO APPLY:                                                               ║
+║  1. Open KoboldAI Lite in your browser                                       ║
+║  2. Go to Settings (gear icon) → Advanced Settings                           ║
+║  3. Find "Custom CSS" and click "Apply Custom CSS"                           ║
+║  4. Paste the entire contents of this file and confirm                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+*/
+
+/* ═══════════════════════════════════════════════════════
+   IMPORT FONTS
+═══════════════════════════════════════════════════════ */
+@import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600&family=Orbitron:wght@400;500:700&display=swap");
+
+/* ═══════════════════════════════════════════════════════
+   JARVIS CURSOR — ALWAYS ON TOP
+═══════════════════════════════════════════════════════ */
+#jarvis-canvas {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  pointer-events: none !important;
+  z-index: 2147483647 !important; /* Maximum possible z-index */
+}
+
+body {
+  cursor: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CSS VARIABLES
+═══════════════════════════════════════════════════════ */
+:root {
+  --o: #ff5500;
+  --o2: #ff7733;
+  --o3: rgba(255, 85, 0, 0.45);
+  --o4: rgba(255, 85, 0, 0.12);
+  --o5: rgba(255, 85, 0, 0.06);
+  --bg: #020202;
+  --bg2: #070707;
+  --bg3: #0d0d0d;
+  --text: rgba(255, 255, 255, 0.85);
+  --textd: rgba(255, 255, 255, 0.45);
+  --glow: 0 0 8px rgba(255, 85, 0, 0.9), 0 0 20px rgba(255, 80, 0, 0.4);
+  --glow-s: 0 0 4px rgba(255, 85, 0, 0.8), 0 0 10px rgba(255, 80, 0, 0.3);
+  --border: 1px solid rgba(255, 85, 0, 0.22);
+}
+
+/* ═══════════════════════════════════════════════════════
+   GLOBAL RESET & BODY
+═══════════════════════════════════════════════════════ */
+html,
+body {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: "Rajdhani", sans-serif !important;
+  font-size: 15px !important;
+}
+
+/* Scanline overlay */
+body::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  z-index: 9997 !important;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.04) 2px,
+    rgba(0, 0, 0, 0.04) 4px
+  ) !important;
+}
+
+/* Grid background */
+body::after {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  z-index: 9996 !important;
+  background-image:
+    linear-gradient(rgba(255, 85, 0, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 85, 0, 0.025) 1px, transparent 1px) !important;
+  background-size: 56px 56px !important;
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg2);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 85, 0, 0.35);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--o);
+  box-shadow: var(--glow-s);
+}
+* {
+  scrollbar-color: rgba(255, 85, 0, 0.35) var(--bg2);
+  scrollbar-width: thin;
+}
+
+/* ═══════════════════════════════════════════════════════
+   TOP MENU BAR
+═══════════════════════════════════════════════════════ */
+.topmenu,
+#topmenu {
+  background: rgba(2, 2, 2, 0.97) !important;
+  border-bottom: 1px solid rgba(255, 85, 0, 0.28) !important;
+  box-shadow: 0 2px 20px rgba(255, 85, 0, 0.08) !important;
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.1em !important;
+  position: relative !important;
+}
+
+/* Glowing underline on top menu */
+.topmenu::after,
+#topmenu::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: -1px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 1px !important;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--o),
+    var(--o2),
+    var(--o),
+    transparent
+  ) !important;
+  animation: menuGlow 3s ease-in-out infinite !important;
+}
+
+@keyframes menuGlow {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.topmenu button,
+#topmenu button,
+.navtab {
+  color: rgba(255, 170, 80, 0.65) !important;
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.6rem !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  transition:
+    color 0.2s,
+    text-shadow 0.2s !important;
+  background: none !important;
+  border: none !important;
+  padding: 4px 10px !important;
+  /* background-color: rgba(255, 119, 51, 0.877) !important; */
+}
+
+.topmenu span {
+  color: rgba(255, 170, 80, 0.65) !important;
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.6rem !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  transition:
+    color 0.2s,
+    text-shadow 0.2s !important;
+  /* background: none !important; */
+  border: none !important;
+  /* padding: 4px 10px !important; */
+  background-color: rgba(255, 119, 51, 0.877) !important;
+  height: 0.3rem !important;
+}
+
+.menuinput_multiline {
+  background-color: #000 !important;
+  border: rgba(255, 119, 51, 0.877) !important;
+  color: rgba(255, 119, 51, 0.877) !important;
+}
+
+#topmenu a,
+.topmenu a {
+  color: rgba(255, 170, 80, 0.65) !important;
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.6rem !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  transition:
+    color 0.2s,
+    text-shadow 0.2s !important;
+  background: none !important;
+  border: solid 1px rgba(255, 119, 51, 0.877) !important;
+  padding: 4px 10px !important;
+  background-color: rgba(0, 0, 0, 0.877) !important;
+}
+
+.topmenu a:hover,
+.topmenu button:hover,
+#topmenu a:hover,
+#topmenu button:hover,
+.navtab:hover {
+  color: var(--o2) !important;
+  text-shadow:
+    0 0 10px rgba(255, 85, 0, 0.9),
+    0 0 20px rgba(255, 80, 0, 0.4) !important;
+}
+
+.navtab.tabactive,
+.navtab.active {
+  color: var(--o) !important;
+  text-shadow: var(--glow) !important;
+  border-bottom: 2px solid var(--o) !important;
+}
+
+#navbarNavDropdown {
+  background-color: #000 !important;
+}
+
+/* .corpo_leftpanel_close{
+  font-size: ;
+} */
+
+.corpo_hover_btn {
+  /* background-image: var(--img_corpo_edit) !important; */
+}
+
+/* Target specific button by title attribute */
+.corpo_hover_btn[title="Edit Chunk"],
+[title="Edit Chunk"] {
+  background-image: var(--img_corpo_edit) !important;
+}
+
+.corpo_hover_btn[title="Retry Chunk"],
+[title="Retry Chunk"] {
+  background-image: var(--img_corpo_retry) !important;
+}
+
+.corpo_hover_btn[title="Previous Arrow"],
+[title="Previous Arrow"] {
+  background-image: var(--img_corpo_left) !important;
+}
+
+.corpo_hover_btn[title="Next Arrow"],
+[title="Next Arrow"] {
+  background-image: var(--img_corpo_right) !important;
+}
+
+.corpo_chat_send_btn.mainnav,
+[class*="corpo_chat_send"] {
+  background-image: var(--img_corpo_send_btn) !important;
+  width: 20px !important;
+  height: 20px !important;
+  background-repeat: no-repeat !important;
+  background-size: contain !important;
+  background-position: center !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN GAME TEXT AREA (Classic / Story)
+═══════════════════════════════════════════════════════ */
+#gametext,
+.gametext,
+#story_text {
+  background: var(--bg2) !important;
+  color: rgba(255, 245, 235, 0.88) !important;
+  font-family: "Rajdhani", sans-serif !important;
+  font-size: 1rem !important;
+  font-weight: 400 !important;
+  line-height: 1.75 !important;
+  border: var(--border) !important;
+  border-radius: 0 !important;
+  padding: 20px 24px !important;
+  box-shadow: inset 0 0 40px rgba(255, 85, 0, 0.03) !important;
+  caret-color: var(--o) !important;
+  outline: none !important;
+}
+
+#gametext:focus,
+.gametext:focus {
+  border-color: rgba(255, 85, 0, 0.45) !important;
+  box-shadow:
+    inset 0 0 40px rgba(255, 85, 0, 0.05),
+    0 0 12px rgba(255, 85, 0, 0.1) !important;
+}
+
+/* AI generated text — slightly brighter */
+.ai_text,
+.aitext,
+span[class*="ai"] {
+  color: rgba(255, 250, 240, 0.9) !important;
+}
+
+/* User input text */
+.user_text,
+.usertext,
+span[class*="user"] {
+  color: var(--o2) !important;
+  text-shadow: 0 0 8px rgba(255, 85, 0, 0.3) !important;
+}
+
+/* Inline action text (adventure mode) */
+.action_text,
+span.actiontext {
+  color: rgba(255, 180, 80, 0.75) !important;
+  font-style: italic !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ⌨️ INPUT ROW (text box + send button)
+═══════════════════════════════════════════════════════ */
+#inputrow,
+.inputrow,
+#input_row {
+  background: rgba(3, 3, 3, 0.96) !important;
+  border-top: 1px solid rgba(255, 85, 0, 0.2) !important;
+  padding: 8px 10px !important;
+  gap: 8px !important;
+}
+
+#usertextbox,
+#inputtextarea,
+.input_text,
+textarea#inputtextarea,
+textarea.chat_input {
+  background: rgba(255, 85, 0, 0.04) !important;
+  border: 1px solid rgba(255, 85, 0, 0.25) !important;
+  color: var(--text) !important;
+  font-family: "Rajdhani", sans-serif !important;
+  font-size: 0.95rem !important;
+  font-weight: 400 !important;
+  border-radius: 0 !important;
+  padding: 10px 14px !important;
+  outline: none !important;
+  caret-color: var(--o) !important;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s !important;
+  resize: vertical !important;
+}
+
+#usertextbox:focus,
+#inputtextarea:focus,
+.input_text:focus,
+textarea#inputtextarea:focus,
+textarea.chat_input:focus {
+  border-color: rgba(255, 85, 0, 0.55) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 85, 0, 0.2),
+    inset 0 0 20px rgba(255, 85, 0, 0.04) !important;
+}
+
+#usertextbox::placeholder,
+#inputtextarea::placeholder,
+textarea::placeholder {
+  color: rgba(255, 85, 0, 0.28) !important;
+  font-style: italic !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🔘 BUTTONS
+═══════════════════════════════════════════════════════ */
+
+/* Primary action buttons (Submit, Generate) */
+#btn_send,
+#submitbtn,
+.submit_btn,
+button[id*="send"],
+button[id*="submit"],
+button[id*="generate"],
+.btnsend {
+  background: linear-gradient(90deg, var(--o), var(--o2)) !important;
+  color: #000 !important;
+  border: none !important;
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.58rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  padding: 8px 18px !important;
+  border-radius: 0 !important;
+  cursor: pointer !important;
+  clip-path: polygon(
+    8px 0%,
+    100% 0%,
+    calc(100% - 8px) 100%,
+    0% 100%
+  ) !important;
+  box-shadow: 0 0 14px rgba(255, 85, 0, 0.5) !important;
+  transition:
+    filter 0.2s,
+    box-shadow 0.2s !important;
+}
+
+#btn_send::before,
+#submitbtn::before,
+.submit_btn::before,
+button[id*="send"]::before,
+button[id*="submit"]::before,
+button[id*="generate"]::before,
+.btnsend::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: #000 !important;
+}
+
+#btn_send::before {
+  content: "\f1d8" !important;
+}
+
+#submitbtn::before,
+button[id*="send"]::before {
+  /* content: "\f1d8" !important; */
+}
+
+button[id*="generate"]::before,
+#btn_generate::before {
+  content: "\f0ad" !important;
+}
+
+#btn_send:hover,
+#submitbtn:hover,
+.submit_btn:hover,
+button[id*="send"]:hover,
+button[id*="submit"]:hover,
+.btnsend:hover {
+  filter: brightness(1.18) !important;
+  box-shadow: 0 0 24px rgba(255, 85, 0, 0.75) !important;
+}
+
+/* Secondary / general buttons */
+button,
+.btn,
+input[type="button"],
+input[type="submit"] {
+  background: rgba(255, 85, 0, 0.06) !important;
+  color: rgba(255, 150, 60, 0.8) !important;
+  border: 1px solid rgba(255, 85, 0, 0.22) !important;
+  font-family: "Rajdhani", sans-serif !important;
+  font-size: 0.82rem !important;
+  letter-spacing: 0.06em !important;
+  padding: 5px 12px !important;
+  border-radius: 0 !important;
+  cursor: pointer !important;
+  transition: all 0.18s !important;
+}
+
+button:hover,
+.btn:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover {
+  background: rgba(255, 85, 0, 0.14) !important;
+  border-color: rgba(255, 85, 0, 0.5) !important;
+  color: var(--o2) !important;
+  box-shadow: var(--glow-s) !important;
+}
+
+button:active,
+.btn:active {
+  background: rgba(255, 85, 0, 0.22) !important;
+}
+
+/* Undo / Retry / Back buttons */
+#btn_undo,
+#btn_retry,
+#btn_back,
+button[id*="undo"],
+button[id*="retry"] {
+  color: rgba(255, 120, 40, 0.7) !important;
+  border-color: rgba(255, 85, 0, 0.18) !important;
+}
+
+#btn_undo::before,
+#btn_retry::before,
+#btn_back::before,
+button[id*="undo"]::before,
+button[id*="retry"]::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+}
+
+#btn_undo::before {
+  content: "\f0e2" !important;
+}
+
+#btn_retry::before,
+button[id*="retry"]::before {
+  content: "\f01e" !important;
+}
+
+#btn_back::before {
+  content: "\f0a8" !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ✨ ANIMATIONS
+═══════════════════════════════════════════════════════ */
+
+/* Spin animation for retry/regenerate icons */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Optional: subtle pulse for primary buttons on hover */
+#btn_send:hover,
+button[id*="send"]:hover,
+#btn_generate:hover,
+button[id*="generate"]:hover {
+  animation: pulseGlow 1.5s ease-in-out infinite !important;
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 14px rgba(255, 85, 0, 0.5) !important;
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(255, 85, 0, 0.85) !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   🎯 ACTION MENU (quick action buttons below text)
+═══════════════════════════════════════════════════════ */
+#actionmenu,
+#actionmenu2,
+.actionmenu,
+.action_menu {
+  background: rgba(3, 3, 3, 0.95) !important;
+  border-top: 1px solid rgba(255, 85, 0, 0.14) !important;
+  padding: 5px 8px !important;
+  gap: 4px !important;
+  flex-wrap: wrap !important;
+}
+
+#actionmenu button,
+#actionmenu2 button,
+.actionmenu button,
+.action_menu button {
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.52rem !important;
+  letter-spacing: 0.18em !important;
+  text-transform: uppercase !important;
+  padding: 4px 10px !important;
+  clip-path: polygon(
+    5px 0%,
+    100% 0%,
+    calc(100% - 5px) 100%,
+    0% 100%
+  ) !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RIGHT PANEL / SETTINGS PANEL
+═══════════════════════════════════════════════════════ */
+#rightpanel,
+.rightpanel,
+.settings_panel,
+#settingspanel,
+.panel_right {
+  background: rgba(4, 4, 4, 0.98) !important;
+  border-left: 1px solid rgba(255, 85, 0, 0.16) !important;
+  color: var(--text) !important;
+}
+
+#rightpanel h3,
+.rightpanel h3,
+.settings_header,
+.panel_header {
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.6rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.28em !important;
+  text-transform: uppercase !important;
+  color: var(--o) !important;
+  padding: 10px 14px 8px !important;
+  border-bottom: 1px solid rgba(255, 85, 0, 0.12) !important;
+  margin: 0 !important;
+  text-shadow: 0 0 10px rgba(255, 85, 0, 0.5) !important;
+}
+
+#rightpanel h3::before,
+.rightpanel h3::before,
+.settings_header::before,
+.panel_header::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 8px !important;
+  color: var(--o) !important;
+}
+
+.settings_header::before,
+.panel_header::before {
+  content: "\f013" !important;
+}
+
+/* Settings sliders */
+input[type="range"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: rgba(255, 85, 0, 0.1) !important;
+  height: 3px !important;
+  border: none !important;
+  outline: none !important;
+  width: 100% !important;
+  border-radius: 0 !important;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  width: 12px !important;
+  height: 12px !important;
+  background: var(--o) !important;
+  border-radius: 0 !important;
+  transform: rotate(45deg) !important;
+  box-shadow: var(--glow-s) !important;
+  cursor: pointer !important;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 12px !important;
+  height: 12px !important;
+  background: var(--o) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: var(--glow-s) !important;
+  cursor: pointer !important;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 85, 0, 0.5),
+    rgba(255, 85, 0, 0.1)
+  ) !important;
+  height: 3px !important;
+}
+
+/* Settings text inputs / number inputs */
+input[type="text"],
+input[type="number"],
+input[type="password"] {
+  background: rgba(255, 85, 0, 0.04) !important;
+  border: 1px solid rgba(255, 85, 0, 0.22) !important;
+  color: var(--text) !important;
+  font-family: "Share Tech Mono", monospace !important;
+  font-size: 0.78rem !important;
+  padding: 5px 10px !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  transition: border-color 0.2s !important;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="password"]:focus {
+  border-color: rgba(255, 85, 0, 0.5) !important;
+  box-shadow: 0 0 8px rgba(255, 85, 0, 0.12) !important;
+}
+
+/* Checkboxes */
+input[type="checkbox"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 14px !important;
+  height: 14px !important;
+  border: 1px solid rgba(255, 85, 0, 0.4) !important;
+  background: rgba(255, 85, 0, 0.04) !important;
+  cursor: pointer !important;
+  position: relative !important;
+  vertical-align: middle !important;
+  transform: rotate(45deg) !important;
+  transition: all 0.15s !important;
+}
+
+input[type="checkbox"]:checked {
+  background: var(--o) !important;
+  border-color: var(--o) !important;
+  box-shadow: var(--glow-s) !important;
+}
+
+input[type="checkbox"]:checked::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 2px !important;
+  background: #000 !important;
+  transform: rotate(0deg) !important;
+}
+
+/* Select dropdowns */
+select {
+  background: rgba(255, 85, 0, 0.05) !important;
+  border: 1px solid rgba(255, 85, 0, 0.25) !important;
+  color: rgba(255, 200, 120, 0.85) !important;
+  font-family: "Rajdhani", sans-serif !important;
+  font-size: 0.85rem !important;
+  padding: 4px 8px !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  cursor: pointer !important;
+  transition: border-color 0.2s !important;
+}
+
+select:focus {
+  border-color: rgba(255, 85, 0, 0.5) !important;
+  box-shadow: 0 0 8px rgba(255, 85, 0, 0.12) !important;
+}
+
+select option {
+  background: #0a0a0a !important;
+  color: rgba(255, 200, 120, 0.85) !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🧠 MEMORY / AUTHOR'S NOTE / WORLD INFO PANELS
+═══════════════════════════════════════════════════════ */
+#memorytext,
+#anotetext,
+.worldinfo_text,
+textarea[id*="memory"],
+textarea[id*="anote"] {
+  background: rgba(255, 85, 0, 0.03) !important;
+  border: 1px solid rgba(255, 85, 0, 0.18) !important;
+  color: rgba(255, 240, 210, 0.75) !important;
+  font-family: "Rajdhani", sans-serif !important;
+  font-size: 0.88rem !important;
+  line-height: 1.65 !important;
+  border-radius: 0 !important;
+  padding: 10px 12px !important;
+  outline: none !important;
+  resize: vertical !important;
+}
+
+#memorytext:focus,
+#anotetext:focus {
+  border-color: rgba(255, 85, 0, 0.4) !important;
+}
+
+#memorytext::before,
+#anotetext::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+}
+
+#memorytext::before {
+  content: "\f0c0" !important;
+}
+
+#anotetext::before {
+  content: "\f303" !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🪟 MODALS & POPUPS
+═══════════════════════════════════════════════════════ */
+.modal,
+.popup,
+.dialog,
+[class*="modal"],
+[id*="modal"],
+[class*="popup"],
+[id*="popup"] {
+  background: rgba(6, 6, 6, 0.98) !important;
+  border: 1px solid rgba(255, 85, 0, 0.3) !important;
+  color: var(--text) !important;
+  border-radius: 0 !important;
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 85, 0, 0.1) !important;
+}
+
+.modal-header,
+.popup_header,
+.dialog_header,
+[class*="modal"] h2,
+[class*="modal"] h3 {
+  background: rgba(255, 85, 0, 0.05) !important;
+  border-bottom: 1px solid rgba(255, 85, 0, 0.2) !important;
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.22em !important;
+  color: var(--o) !important;
+  text-transform: uppercase !important;
+  padding: 12px 16px !important;
+  text-shadow: 0 0 10px rgba(255, 85, 0, 0.5) !important;
+}
+
+.modal-header::before,
+.popup_header::before,
+.dialog_header::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 8px !important;
+  color: var(--o) !important;
+}
+
+.modal-header::before {
+  content: "\f05a" !important;
+}
+
+.popup_header::before,
+.dialog_header::before {
+  content: "\f06a" !important;
+}
+
+.modal-backdrop,
+.overlay,
+[class*="overlay"] {
+  background: rgba(0, 0, 0, 0.78) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   💬 CHAT / AESTHETIC THEME MESSAGES
+═══════════════════════════════════════════════════════ */
+
+/* Character name header */
+.chat_name,
+.cht_name,
+.chatname,
+[class*="chat_name"],
+[class*="speaker_name"] {
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.6rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2em !important;
+  color: var(--o) !important;
+  text-transform: uppercase !important;
+  text-shadow: 0 0 8px rgba(255, 85, 0, 0.6) !important;
+  margin-bottom: 4px !important;
+}
+
+.chat_name::before,
+.cht_name::before,
+.chatname::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+  content: "\f007" !important;
+}
+
+/* Chat message bubbles */
+.chat_msg,
+.chatmessage,
+.cht_msg,
+[class*="chat_msg"],
+[class*="chat_message"] {
+  background: rgba(255, 85, 0, 0.04) !important;
+  border: 1px solid rgba(255, 85, 0, 0.1) !important;
+  color: rgba(255, 245, 235, 0.88) !important;
+  font-family: "Rajdhani", sans-serif !important;
+  font-size: 0.95rem !important;
+  line-height: 1.7 !important;
+  padding: 10px 14px !important;
+  margin: 6px 0 !important;
+  border-radius: 0 !important;
+  position: relative !important;
+  transition: border-color 0.2s !important;
+}
+
+.chat_msg::before,
+.chatmessage::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+  content: "\f27a" !important;
+}
+
+.chat_msg:hover,
+.chatmessage:hover {
+  border-color: rgba(255, 85, 0, 0.22) !important;
+}
+
+/* User messages */
+.chat_msg_user,
+.user_msg,
+[class*="user_message"],
+[class*="chat_user"] {
+  background: rgba(255, 85, 0, 0.06) !important;
+  border-left: 2px solid rgba(255, 85, 0, 0.5) !important;
+  color: rgba(255, 220, 180, 0.9) !important;
+}
+
+.chat_msg_user::before,
+.user_msg::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+  content: "\f007" !important;
+}
+
+/* AI messages */
+.chat_msg_ai,
+.ai_msg,
+[class*="ai_message"],
+[class*="chat_ai"] {
+  border-left: 2px solid rgba(255, 85, 0, 0.2) !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🏢 CORPO THEME
+═══════════════════════════════════════════════════════ */
+
+/* Corpo top bar */
+.corpo_chat_outer,
+.corpolastreq {
+  background: rgba(3, 3, 3, 0.97) !important;
+  border-bottom: 1px solid rgba(255, 85, 0, 0.18) !important;
+}
+
+/* Corpo left panel */
+.corpo_leftpanel_open,
+.corpo_leftpanel,
+[class*="corpo_left"] {
+  background: rgba(4, 4, 4, 0.98) !important;
+  border-right: 1px solid rgba(255, 85, 0, 0.14) !important;
+}
+
+/* Corpo left panel button - same as navtab */
+.corpo_leftpanel_btn,
+.corpo_leftpanel_btn.mainnav {
+  color: rgba(255, 170, 80, 0.65) !important;
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.6rem !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  transition:
+    color 0.2s,
+    text-shadow 0.2s !important;
+  background: none !important;
+  border: none !important;
+  padding: 4px 10px !important;
+}
+
+.corpo_leftpanel_btn:hover,
+.corpo_leftpanel_btn.mainnav:hover {
+  color: var(--o2) !important;
+  text-shadow:
+    0 0 10px rgba(255, 85, 0, 0.9),
+    0 0 20px rgba(255, 80, 0, 0.4) !important;
+}
+
+.corpo_leftpanel_btn.active,
+.corpo_leftpanel_btn.mainnav.active {
+  color: var(--o) !important;
+  text-shadow: var(--glow) !important;
+  border-bottom: 2px solid var(--o) !important;
+}
+
+/* Corpo chat area */
+.corpo_chat,
+[class*="corpo_chat"] {
+  background: var(--bg) !important;
+}
+
+/* Corpo chat inner (mainnav) - specific override */
+.corpo_chat_inner.mainnav {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: "Rajdhani", sans-serif !important;
+  font-size: 0.95rem !important;
+  line-height: 1.7 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Corpo message bubbles */
+[class*="corpo_msg"],
+[class*="corpo_turn"] {
+  border-radius: 0 !important;
+}
+
+/* Corpo input hold */
+.cht_inp_hold_outer,
+[class*="cht_inp_hold"] {
+  background: rgba(3, 3, 3, 0.97) !important;
+  border-top: 1px solid rgba(255, 85, 0, 0.18) !important;
+}
+
+/* Last request display */
+.lastreq,
+.corpolastreq {
+  font-family: "Share Tech Mono", monospace !important;
+  font-size: 0.62rem !important;
+  color: rgba(255, 85, 0, 0.45) !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   📚 SCENARIO / STORY LIBRARY
+═══════════════════════════════════════════════════════ */
+.scenario_card,
+.story_card,
+[class*="scenario_card"],
+[class*="story_card"] {
+  background: rgba(8, 8, 8, 0.95) !important;
+  border: 1px solid rgba(255, 85, 0, 0.15) !important;
+  color: var(--text) !important;
+  border-radius: 0 !important;
+  transition: all 0.2s !important;
+}
+
+.scenario_card:hover,
+.story_card:hover {
+  border-color: rgba(255, 85, 0, 0.4) !important;
+  background: rgba(255, 85, 0, 0.05) !important;
+  box-shadow: 0 4px 16px rgba(255, 85, 0, 0.08) !important;
+  transform: translateY(-2px) !important;
+}
+
+.scenario_title,
+.story_title,
+[class*="card_title"] {
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.62rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  color: rgba(255, 180, 80, 0.9) !important;
+  text-transform: uppercase !important;
+}
+
+.scenario_title::before,
+.story_title::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+  content: "\f02d" !important;
+}
+
+.scenario_desc,
+.story_desc,
+[class*="card_desc"] {
+  font-family: "Rajdhani", sans-serif !important;
+  font-size: 0.85rem !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  line-height: 1.55 !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🗂️ TABS & NAVIGATION
+═══════════════════════════════════════════════════════ */
+.tab,
+.navtab,
+[class*="tab_btn"],
+[class*="tab_item"] {
+  font-family: "Orbitron", sans-serif !important;
+  font-size: 0.54rem !important;
+  letter-spacing: 0.18em !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 140, 50, 0.55) !important;
+  border: 1px solid transparent !important;
+  padding: 5px 12px !important;
+  cursor: pointer !important;
+  transition: all 0.18s !important;
+  background: none !important;
+}
+
+.tab:hover,
+.navtab:hover,
+[class*="tab_btn"]:hover {
+  color: var(--o2) !important;
+  border-color: rgba(255, 85, 0, 0.25) !important;
+  text-shadow: 0 0 8px rgba(255, 85, 0, 0.6) !important;
+}
+
+.tab.active,
+.navtab.tabactive,
+.navtab.active,
+[class*="tab_btn"].active,
+[class*="tab_active"] {
+  color: var(--o) !important;
+  border-color: rgba(255, 85, 0, 0.4) !important;
+  background: rgba(255, 85, 0, 0.07) !important;
+  text-shadow: var(--glow) !important;
+}
+
+.tab.active::before,
+.navtab.tabactive::before,
+.navtab.active::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+  content: "\f005" !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   📊 PROGRESS / STATUS INDICATORS
+═══════════════════════════════════════════════════════ */
+
+/* AI typing indicator */
+.loading,
+.generating,
+[class*="generating"],
+[id*="generating"],
+[class*="loading"] {
+  color: var(--o) !important;
+  font-family: "Share Tech Mono", monospace !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.2em !important;
+  animation: blinkText 1.2s ease-in-out infinite !important;
+}
+
+.loading::before,
+.generating::before,
+[class*="generating"]::before,
+[id*="generating"]::before,
+[class*="loading"]::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+  content: "\f110" !important;
+  animation: spin 2s linear infinite !important;
+}
+
+@keyframes blinkText {
+  0%,
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 10px rgba(255, 85, 0, 0.9);
+  }
+  50% {
+    opacity: 0.3;
+    text-shadow: none;
+  }
+}
+
+/* Status bar */
+.statusbar,
+#statusbar,
+[id*="statusbar"],
+[class*="status_bar"] {
+  background: rgba(2, 2, 2, 0.97) !important;
+  border-top: 1px solid rgba(255, 85, 0, 0.14) !important;
+  font-family: "Share Tech Mono", monospace !important;
+  font-size: 0.58rem !important;
+  color: rgba(255, 85, 0, 0.4) !important;
+  letter-spacing: 0.1em !important;
+  padding: 3px 12px !important;
+}
+
+.statusbar::before,
+#statusbar::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+  content: "\f013" !important;
+}
+
+/* Token counter */
+[id*="tokencount"],
+[class*="tokencount"],
+[id*="token_count"],
+[class*="token_count"] {
+  font-family: "Share Tech Mono", monospace !important;
+  color: rgba(255, 85, 0, 0.5) !important;
+  font-size: 0.6rem !important;
+}
+
+[id*="tokencount"]::before,
+[class*="tokencount"]::before,
+[id*="token_count"]::before,
+[class*="token_count"]::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+  content: "\f08d" !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🌍 WORLD INFO PANEL
+═══════════════════════════════════════════════════════ */
+.worldinfo_entry,
+[class*="wi_entry"],
+[class*="world_info_entry"] {
+  background: rgba(255, 85, 0, 0.03) !important;
+  border: 1px solid rgba(255, 85, 0, 0.12) !important;
+  margin: 4px 0 !important;
+  padding: 8px 10px !important;
+  border-radius: 0 !important;
+  transition: border-color 0.2s !important;
+}
+
+.worldinfo_entry:hover {
+  border-color: rgba(255, 85, 0, 0.28) !important;
+}
+
+.wi_key,
+[class*="wi_key"],
+[class*="world_info_key"] {
+  font-family: "Share Tech Mono", monospace !important;
+  font-size: 0.7rem !important;
+  color: var(--o2) !important;
+  letter-spacing: 0.08em !important;
+}
+
+.wi_key::before,
+[class*="wi_key"]::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+  content: "\f02d" !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🏷️ LABELS & HELPER TEXT
+═══════════════════════════════════════════════════════ */
+label,
+.setting_label,
+[class*="setting_label"],
+.help_text,
+[class*="help_text"] {
+  font-family: "Share Tech Mono", monospace !important;
+  font-size: 0.62rem !important;
+  color: rgba(255, 140, 50, 0.6) !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+.helpicon {
+  background: rgb(0, 0, 0) !important;
+  border: #ff5500 solid 1px !important;
+  border-radius: 0 !important;
+  color: #000000 !important;
+  font-family: "Share Tech Mono", monospace !important;
+  width: 14px !important;
+  height: 14px !important;
+  transform: rotate(45deg) !important;
+  box-shadow:
+    0 0 4px rgba(255, 85, 0, 0.8),
+    0 0 10px rgba(255, 80, 0, 0.3) !important;
+  cursor: pointer !important;
+  display: inline-block !important;
+  vertical-align: middle !important;
+  transition: all 0.15s !important;
+}
+
+.helpicon:hover {
+  background: var(--o) !important;
+  border-color: var(--o) !important;
+  box-shadow:
+    0 0 8px rgba(255, 85, 0, 0.9),
+    0 0 20px rgba(255, 80, 0, 0.4) !important;
+}
+
+#generate_images_horde_setkey {
+  width: 100px !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.settinglabel {
+  background: rgb(0, 0, 0) !important;
+  border-radius: 0 !important;
+  color: rgba(255, 150, 60, 0.8) !important;
+  font-family: "Share Tech Mono", monospace !important;
+}
+
+label::before,
+.setting_label::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 4px !important;
+  color: var(--o) !important;
+  content: "\f02e" !important;
+}
+
+/* Tooltips / description text */
+.description,
+[class*="tooltip"],
+[title] {
+  font-family: "Share Tech Mono", monospace !important;
+  font-size: 0.6rem !important;
+  color: rgba(255, 255, 255, 0.38) !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LINKS
+═══════════════════════════════════════════════════════ */
+a,
+a:visited,
+#settings a,
+.settings a,
+#advanced_settings a,
+[class*="settings"] a,
+[class*="setting"] a {
+  color: var(--o) !important;
+  text-decoration: none !important;
+  background: #000 !important;
+  border: 1px solid rgba(255, 85, 0, 0.4) !important;
+  padding: 2px 6px !important;
+  transition:
+    color 0.15s,
+    text-shadow 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s !important;
+}
+
+a:hover,
+#settings a:hover,
+.settings a:hover,
+#advanced_settings a:hover,
+[class*="settings"] a:hover,
+[class*="setting"] a:hover {
+  color: var(--o2) !important;
+  text-shadow: 0 0 8px rgba(255, 85, 0, 0.6) !important;
+  border-color: rgba(255, 85, 0, 0.7) !important;
+  box-shadow: 0 0 12px rgba(255, 85, 0, 0.4) !important;
+}
+
+/* Back to Login Button */
+.back-to-login-btn {
+  margin-bottom: 1rem !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ➖ DIVIDERS / SEPARATORS
+═══════════════════════════════════════════════════════ */
+hr,
+.divider,
+[class*="separator"] {
+  border: none !important;
+  height: 1px !important;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 85, 0, 0.3),
+    transparent
+  ) !important;
+  margin: 8px 0 !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SELECTION HIGHLIGHT
+═══════════════════════════════════════════════════════ */
+::selection {
+  background: rgba(255, 85, 0, 0.28) !important;
+  color: #fff !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🔔 NOTIFICATIONS / ALERTS
+═══════════════════════════════════════════════════════ */
+.notification,
+.alert,
+.toast,
+[class*="notification"],
+[class*="alert_box"],
+[class*="toast"] {
+  background: rgba(255, 85, 0, 0.08) !important;
+  border: 1px solid rgba(255, 85, 0, 0.4) !important;
+  color: rgba(255, 200, 120, 0.9) !important;
+  font-family: "Share Tech Mono", monospace !important;
+  font-size: 0.68rem !important;
+  border-radius: 0 !important;
+}
+
+.notification::before,
+.alert::before,
+.toast::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 6px !important;
+  color: var(--o) !important;
+}
+
+.notification::before {
+  content: "\f0f3" !important;
+}
+
+.alert::before {
+  content: "\f071" !important;
+}
+
+.toast::before {
+  content: "\f569" !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🖼️ AESTHETIC THEME — CHAT PORTRAIT AREA
+═══════════════════════════════════════════════════════ */
+.aes_portrait,
+.portrait,
+[class*="portrait"],
+[class*="char_portrait"] {
+  border: 1px solid rgba(255, 85, 0, 0.3) !important;
+  box-shadow:
+    0 0 16px rgba(255, 85, 0, 0.2),
+    inset 0 0 20px rgba(0, 0, 0, 0.5) !important;
+  border-radius: 0 !important;
+}
+
+.aes_portrait::before,
+.portrait::before,
+[class*="portrait"]::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  position: absolute !important;
+  top: 4px !important;
+  left: 4px !important;
+  color: var(--o) !important;
+  content: "\f007" !important;
+  font-size: 0.8rem !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   🛠️ MISC UTILITY
+═══════════════════════════════════════════════════════ */
+
+/* Orange accent for any highlighted text */
+.highlight,
+.text_highlight,
+strong,
+b {
+  color: rgba(255, 180, 80, 0.95) !important;
+}
+
+.highlight::before,
+.text_highlight::before {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  margin-right: 4px !important;
+  color: var(--o) !important;
+  content: "\f005" !important;
+}
+
+em,
+i {
+  color: rgba(255, 160, 70, 0.8) !important;
+}
+
+/* Disable border-radius globally for a sharp futuristic look */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   📱 RESPONSIVE — Keep usable on small screens
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  #gametext,
+  .gametext {
+    padding: 12px 14px !important;
+    font-size: 0.9rem !important;
+  }
+  button,
+  .btn {
+    padding: 6px 10px !important;
+    font-size: 0.75rem !important;
+  }
+  .corpo_leftpanel_close {
+    display: block !important;
+    font-size: 1.5rem !important;
+    width: 40px !important;
+    height: 40px !important;
+    border: none !important;
+    background-color: none !important;
+  }
+
+  .mainnav {
+    border: none !important;
+    background-color: none !important;
+  }
+
+  .corpo_leftpanel_close::before {
+    font-size: 1.5rem !important;
+  }
+}

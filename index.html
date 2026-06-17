@@ -2,42 +2,1096 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="theme-color" content="#020202" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <title>NEXUS — Asterisk Converter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXUS — Command Center</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <!-- React CDN -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --o: #ff5500;
+        --o2: #ff7733;
+        --o3: rgba(255, 85, 0, 0.45);
+        --bg: #020202;
+        --hud: "Orbitron", sans-serif;
+        --mono: "Share Tech Mono", monospace;
+        --body: "Rajdhani", sans-serif;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: rgba(255, 255, 255, 0.88);
+        font-family: var(--body);
+      }
+      body {
+        cursor: auto;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9000;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.06) 2px,
+          rgba(0, 0, 0, 0.06) 4px
+        );
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background-image:
+          linear-gradient(rgba(255, 85, 0, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 85, 0, 0.03) 1px, transparent 1px);
+        background-size: 52px 52px;
+      }
+
+      /* LAYOUT */
+      .shell {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 280px 1fr 280px;
+        grid-template-rows: 60px 1fr 50px;
+      }
+
+      /* TOP BAR */
+      .topbar {
+        grid-column: 1/-1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        background: rgba(2, 2, 2, 0.98);
+        border-bottom: 1px solid rgba(255, 85, 0, 0.22);
+        position: relative;
+        z-index: 10;
+      }
+      .topbar::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--o),
+          var(--o2),
+          var(--o),
+          transparent
+        );
+        animation: lineP 3s ease-in-out infinite;
+      }
+      @keyframes lineP {
+        0%,
+        100% {
+          opacity: 0.35;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      .tb-logo {
+        font-family: var(--hud);
+        font-size: 1rem;
+        font-weight: 900;
+        letter-spacing: 0.4em;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .gem {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--o);
+        transform: rotate(45deg);
+        box-shadow:
+          0 0 10px var(--o),
+          0 0 22px rgba(255, 85, 0, 0.4);
+        position: relative;
+      }
+      .gem::after {
+        content: "";
+        position: absolute;
+        inset: 4px;
+        background: var(--o);
+      }
+      .tb-logo span {
+        color: var(--o);
+      }
+
+      .tb-mid {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        color: rgba(255, 85, 0, 0.4);
+      }
+      .live {
+        color: var(--o2);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .live::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--o);
+        box-shadow: 0 0 8px var(--o);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.18;
+        }
+      }
+      .sep {
+        color: rgba(255, 85, 0, 0.15);
+      }
+
+      .tb-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        color: rgba(255, 85, 0, 0.38);
+      }
+      .bright {
+        color: var(--o2);
+      }
+
+      /* SIDEBARS */
+      .sidebar {
+        background: rgba(3, 3, 3, 0.97);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-right: 1px solid rgba(255, 85, 0, 0.13);
+        padding: 20px 15px;
+      }
+      .sidebar.r {
+        border-right: none;
+        border-left: 1px solid rgba(255, 85, 0, 0.13);
+      }
+
+      .panel {
+        border: 1px solid rgba(255, 85, 0, 0.07);
+        padding: 15px;
+        margin-bottom: 15px;
+        background: rgba(255, 85, 0, 0.02);
+        position: relative;
+      }
+      .panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 15px;
+        height: 15px;
+        border-bottom: 1px solid rgba(255, 85, 0, 0.3);
+        border-left: 1px solid rgba(255, 85, 0, 0.3);
+      }
+      .panel::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 15px;
+        height: 15px;
+        border-top: 1px solid rgba(255, 85, 0, 0.3);
+        border-right: 1px solid rgba(255, 85, 0, 0.3);
+      }
+
+      .ptitle {
+        font-family: var(--hud);
+        font-size: 0.5rem;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        color: var(--o);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ptitle::before {
+        content: "";
+        width: 6px;
+        height: 1px;
+        background: var(--o);
+      }
+
+      /* MODULE LINKS */
+      .module-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .module-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: rgba(255, 255, 255, 0.6);
+        border: 1px solid rgba(255, 85, 0, 0.15);
+        background: rgba(255, 85, 0, 0.03);
+        transition: all 0.25s;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+        clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      }
+      .module-btn::before {
+        content: "";
+        position: absolute;
+        left: -100%;
+        top: 0;
+        bottom: 0;
+        width: 50%;
+        background: rgba(255, 85, 0, 0.12);
+        transform: skewX(-20deg);
+        transition: left 0.4s;
+      }
+      .module-btn:hover::before {
+        left: 150%;
+      }
+      .module-btn:hover {
+        color: #fff;
+        border-color: rgba(255, 85, 0, 0.5);
+        background: rgba(255, 85, 0, 0.08);
+        box-shadow: 0 0 20px rgba(255, 85, 0, 0.15);
+      }
+      .module-btn:active {
+        transform: scale(0.98);
+      }
+
+      .micon {
+        color: var(--o);
+        font-size: 0.85rem;
+        flex-shrink: 0;
+        width: 24px;
+        text-align: center;
+      }
+      .mtext {
+        flex: 1;
+      }
+      .mstat {
+        font-size: 0.5rem;
+        color: var(--o2);
+        border: 1px solid rgba(255, 85, 0, 0.3);
+        padding: 2px 6px;
+        border-radius: 3px;
+      }
+
+      /* CENTER CONTENT */
+      .center-view {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+      }
+
+      .hero-panel {
+        background: rgba(5, 5, 5, 0.95);
+        border: 1px solid rgba(255, 85, 0, 0.18);
+        padding: 50px 60px;
+        max-width: 650px;
+        text-align: center;
+        position: relative;
+        clip-path: polygon(
+          0 0,
+          calc(100% - 30px) 0,
+          100% 30px,
+          100% 100%,
+          30px 100%,
+          0 calc(100% - 30px)
+        );
+      }
+      .hero-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 30px;
+        height: 30px;
+        border-bottom: 1px solid rgba(255, 85, 0, 0.4);
+        border-left: 1px solid rgba(255, 85, 0, 0.4);
+      }
+      .hero-panel::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 30px;
+        height: 30px;
+        border-top: 1px solid rgba(255, 85, 0, 0.4);
+        border-right: 1px solid rgba(255, 85, 0, 0.4);
+      }
+
+      .hero-title {
+        font-family: var(--hud);
+        font-size: 3.5rem;
+        font-weight: 900;
+        color: #fff;
+        margin-bottom: 15px;
+        letter-spacing: 0.05em;
+        text-shadow:
+          0 0 20px rgba(255, 85, 0, 0.5),
+          0 0 40px rgba(255, 85, 0, 0.3);
+      }
+      .hero-title span {
+        color: var(--o);
+        display: block;
+        font-size: 1.2rem;
+        font-family: var(--mono);
+        letter-spacing: 0.4em;
+        margin-top: 10px;
+        text-transform: uppercase;
+        text-shadow: 0 0 10px var(--o);
+      }
+
+      .hero-desc {
+        font-size: 0.9rem;
+        line-height: 1.8;
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 35px;
+        font-weight: 300;
+      }
+
+      .hero-actions {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+      }
+      .btn-hero {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--hud);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: #000;
+        background: linear-gradient(135deg, var(--o2), var(--o));
+        padding: 16px 36px;
+        clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+        transition: all 0.3s;
+        box-shadow: 0 0 20px rgba(255, 85, 0, 0.4);
+      }
+      .btn-hero:hover {
+        filter: brightness(1.2);
+        box-shadow:
+          0 0 30px rgba(255, 85, 0, 0.7),
+          0 0 60px rgba(255, 85, 0, 0.4);
+        transform: translateY(-3px);
+      }
+      .btn-hero i {
+        font-size: 0.9rem;
+      }
+
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--hud);
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--o2);
+        border: 1px solid rgba(255, 85, 0, 0.4);
+        padding: 16px 32px;
+        clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+        transition: all 0.3s;
+        background: rgba(255, 85, 0, 0.05);
+      }
+      .btn-ghost:hover {
+        border-color: var(--o);
+        background: rgba(255, 85, 0, 0.12);
+        box-shadow: inset 0 0 20px rgba(255, 85, 0, 0.15);
+      }
+
+      /* BOTTOM BAR */
+      .bottombar {
+        grid-column: 1/-1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 24px;
+        background: rgba(2, 2, 2, 0.98);
+        border-top: 1px solid rgba(255, 85, 0, 0.18);
+        position: relative;
+        z-index: 10;
+        font-family: var(--mono);
+        font-size: 0.55rem;
+        color: rgba(255, 85, 0, 0.35);
+        letter-spacing: 0.15em;
+      }
+
+      /* SCANLINE ANIMATION */
+      @keyframes scan {
+        0% {
+          transform: translateY(-100%);
+        }
+        100% {
+          transform: translateY(100vh);
+        }
+      }
+      /* JARVIS CURSOR — always on top of everything */
+      #jarvis-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 2147483647;
+      }
+      .scanline {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--o), transparent);
+        opacity: 0.3;
+        animation: scan 4s linear infinite;
+        pointer-events: none;
+        z-index: 9999;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 1024px) {
+        .shell {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto auto 1fr auto;
+        }
+        .sidebar {
+          display: none;
+        }
+        .center-view {
+          padding: 30px;
+        }
+
+        /* Show mobile nav toggle */
+        .mobile-nav-toggle {
+          display: flex !important;
+        }
+        .topbar {
+          padding: 0 15px;
+        }
+        .tb-mid {
+          display: none;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .center-view {
+          padding: 20px;
+        }
+        .hero-panel {
+          padding: 25px 20px;
+        }
+        .hero-title {
+          font-size: 1.8rem;
+        }
+        .hero-desc {
+          font-size: 0.8rem;
+        }
+        .btn-hero,
+        .btn-ghost {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .bottombar {
+          font-size: 0.5rem;
+          padding: 0 10px;
+          flex-wrap: wrap;
+          line-height: 1.6;
+        }
+
+        /* Mobile module list */
+        .sidebar.mobile-open {
+          display: flex !important;
+          position: fixed;
+          top: 60px;
+          left: 0;
+          right: 0;
+          bottom: 50px;
+          z-index: 100;
+          background: rgba(3, 3, 3, 0.98);
+          padding: 20px;
+          overflow-y: auto;
+        }
+      }
+
+      @media (max-width: 576px) {
+        /* Tablet small / Mobile large */
+        .topbar {
+          padding: 0 12px;
+        }
+        .tb-logo {
+          font-size: 0.85rem;
+        }
+        .gem {
+          width: 18px;
+          height: 18px;
+        }
+
+        .cursor-toggle-wrap {
+          margin-left: 10px;
+          padding-left: 10px;
+        }
+        .cursor-toggle-switch {
+          width: 38px;
+          height: 19px;
+        }
+        .cursor-toggle-switch:before {
+          width: 15px;
+          height: 15px;
+        }
+        .cursor-toggle-input:checked + .cursor-toggle-switch:before {
+          transform: translateX(19px);
+        }
+
+        .center-view > div {
+          max-width: 90%;
+        }
+        .center-view > div > div {
+          font-size: 0.9rem;
+        }
+
+        .module-btn {
+          padding: 13px 12px;
+          font-size: 0.62rem;
+        }
+        .micon {
+          font-size: 0.75rem;
+        }
+
+        .ptitle {
+          font-size: 0.48rem;
+        }
+
+        .panel {
+          padding: 12px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .hero-title {
+          font-size: 1.4rem;
+        }
+        .hero-title span {
+          font-size: 0.9rem;
+        }
+        .ptitle {
+          font-size: 0.45rem;
+        }
+        .module-btn {
+          padding: 12px 10px;
+          font-size: 0.6rem;
+        }
+        .center-view > div {
+          max-width: 100%;
+        }
+
+        .tb-logo {
+          font-size: 0.75rem;
+          gap: 8px;
+        }
+        .gem {
+          width: 16px;
+          height: 16px;
+        }
+
+        .mobile-nav-toggle {
+          padding: 8px 12px;
+          font-size: 0.55rem;
+        }
+        .mobile-nav-toggle span {
+          display: none;
+        }
+
+        .cursor-toggle-wrap {
+          margin-left: 8px;
+          padding-left: 8px;
+        }
+        .cursor-toggle-switch {
+          width: 34px;
+          height: 17px;
+        }
+        .cursor-toggle-switch:before {
+          width: 13px;
+          height: 13px;
+        }
+        .cursor-toggle-input:checked + .cursor-toggle-switch:before {
+          transform: translateX(17px);
+        }
+        .cursor-toggle-text {
+          display: none;
+        }
+
+        .bottombar {
+          font-size: 0.45rem;
+          padding: 0 8px;
+        }
+        .sidebar.mobile-open {
+          top: 56px;
+          bottom: 46px;
+        }
+      }
+
+      @media (max-width: 375px) {
+        .tb-logo {
+          font-size: 0.7rem;
+        }
+        .gem {
+          width: 14px;
+          height: 14px;
+        }
+        .center-view {
+          padding: 15px;
+        }
+        .module-btn {
+          padding: 11px 9px;
+          font-size: 0.55rem;
+        }
+        .micon {
+          font-size: 0.7rem;
+        }
+        .bottombar {
+          font-size: 0.4rem;
+        }
+      }
+
+      /* Mobile nav toggle button */
+      .mobile-nav-toggle {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 15px;
+        background: rgba(255, 85, 0, 0.1);
+        border: 1px solid rgba(255, 85, 0, 0.3);
+        color: var(--o2);
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        cursor: pointer;
+        clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+        transition: all 0.2s;
+      }
+      .mobile-nav-toggle:hover {
+        background: rgba(255, 85, 0, 0.2);
+        border-color: var(--o);
+      }
+      .mobile-nav-toggle i {
+        font-size: 0.7rem;
+      }
+
+      /* Cursor toggle in topbar */
+      .cursor-toggle-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 15px;
+        padding-left: 15px;
+        border-left: 1px solid rgba(255, 85, 0, 0.2);
+      }
+      .cursor-toggle-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 0.55rem;
+        color: rgba(255, 255, 255, 0.5);
+        user-select: none;
+        white-space: nowrap;
+      }
+      .cursor-toggle-switch {
+        position: relative;
+        width: 40px;
+        height: 20px;
+        background: rgba(255, 85, 0, 0.3);
+        border: 1px solid rgba(255, 85, 0, 0.5);
+        border-radius: 10px;
+        transition: background 0.3s;
+      }
+      .cursor-toggle-switch:before {
+        content: "";
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        background: var(--o);
+        border-radius: 50%;
+        top: 1px;
+        left: 1px;
+        transition: transform 0.3s;
+        box-shadow: 0 0 8px var(--o);
+      }
+      .cursor-toggle-input {
+        display: none;
+      }
+      .cursor-toggle-input:checked + .cursor-toggle-switch {
+        background: rgba(255, 85, 0, 0.6);
+      }
+      .cursor-toggle-input:checked + .cursor-toggle-switch:before {
+        transform: translateX(20px);
+      }
+      .cursor-toggle-text {
+        font-size: 0.5rem;
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      @media (max-width: 768px) {
+        .cursor-toggle-wrap {
+          margin-left: 0;
+          border-left: none;
+        }
+        .cursor-toggle-text {
+          display: none;
+        }
+        .cursor-toggle-switch {
+          width: 36px;
+          height: 18px;
+        }
+        .cursor-toggle-switch:before {
+          width: 14px;
+          height: 14px;
+        }
+        .cursor-toggle-input:checked + .cursor-toggle-switch:before {
+          transform: translateX(18px);
+        }
+      }
+    </style>
   </head>
   <body>
-    <!-- JARVIS Targeting Cursor -->
+    <!-- JARVIS Cursor -->
     <canvas id="jarvis-canvas"></canvas>
+    <div class="scanline"></div>
 
-    <!-- HUD Corners -->
-    <div class="hud-corner tl"></div>
-    <div class="hud-corner tr"></div>
-    <div class="hud-corner bl"></div>
-    <div class="hud-corner br"></div>
+    <div class="shell">
+      <!-- TOP BAR -->
+      <div class="topbar">
+        <div style="display: flex; align-items: center; gap: 15px">
+          <div class="tb-logo">
+            <div class="gem"></div>
+            NEXUS<span>COMMAND</span>
+          </div>
+        </div>
+        <div class="tb-mid">
+          <span class="live">LIVE</span>
+          <span class="sep">|</span>
+          <span>SYS:ONLINE</span>
+          <span class="sep">|</span>
+          <span class="bright">SECURE</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px">
+          <div class="tb-right">
+            <span><i class="fas fa-shield-alt"></i> PROTECTED</span>
+            <span class="bright"><i class="fas fa-bolt"></i> OPTIMAL</span>
+          </div>
+          <!-- Mobile nav toggle -->
+          <button class="mobile-nav-toggle" id="mobileNavToggle">
+            <i class="fas fa-bars"></i> <span>MODULES</span>
+          </button>
+        </div>
+      </div>
 
-    <!-- React Root -->
-    <div id="react-root"></div>
+      <!-- LEFT SIDEBAR -->
+      <div class="sidebar">
+        <div class="panel">
+          <div class="ptitle"><i class="fas fa-th-large"></i> Modules</div>
+          <div class="module-list">
+            <a
+              href="character-remover/No-special-char/index.html"
+              class="module-btn"
+              style="
+                border-color: rgba(255, 85, 0, 0.5);
+                background: rgba(255, 85, 0, 0.1);
+                box-shadow: 0 0 15px rgba(255, 85, 0, 0.2);
+              "
+            >
+              <i class="fas fa-keyboard micon" style="color: #ff7733"></i>
+              <span class="mtext">Character Remover</span>
+              <span
+                class="mstat"
+                style="background: rgba(255, 85, 0, 0.3); color: #fff"
+                >OPEN</span
+              >
+            </a>
+            <a href="voice-system/" class="module-btn">
+              <i class="fas fa-microphone-alt micon"></i>
+              <span class="mtext">Voice System</span>
+              <span class="mstat">AUTO</span>
+            </a>
+            <a href="foreign-objects/" class="module-btn">
+              <i class="fas fa-folder-open micon"></i>
+              <span class="mtext">Archive</span>
+              <span class="mstat">9</span>
+            </a>
+            <a class="module-btn">
+              <i class="fas fa-bullseye"></i>
+              <!-- Cursor Toggle -->
+              <div class="cursor-toggle-wrap">
+                <label class="cursor-toggle-label">
+                  <input
+                    type="checkbox"
+                    class="cursor-toggle-input"
+                    id="cursorToggle"
+                    checked
+                  />
+                  <span class="cursor-toggle-switch"></span>
+                  <span class="cursor-toggle-text"
+                    ><i class="fas fa-mouse-pointer"></i> Cursor</span
+                  >
+                </label>
+              </div>
+            </a>
+          </div>
+        </div>
 
-    <!-- JARVIS Cursor (standalone) -->
-    <script src="jarvis-cursor.js"></script>
+        <div class="panel">
+          <div class="ptitle">
+            <i class="fas fa-info-circle"></i> System Info
+          </div>
+          <div
+            style="
+              font-family: var(--mono);
+              font-size: 0.6rem;
+              color: rgba(255, 255, 255, 0.4);
+              line-height: 2;
+            "
+          >
+            <div>VERSION: <span style="color: var(--o2)">2.2</span></div>
+            <div>STATUS: <span style="color: #0f0">OPERATIONAL</span></div>
+            <div>UPTIME: <span style="color: var(--o2)">99.97%</span></div>
+            <div>LATENCY: <span style="color: var(--o2)">0.8ms</span></div>
+          </div>
+        </div>
+      </div>
 
-    <!-- Load React App -->
-    <script src="app.js"></script>
+      <!-- CENTER CONTENT -->
+      <div class="center-view">
+        <div style="text-align: center; max-width: 500px">
+          <div
+            style="
+              font-family: var(--hud);
+              font-size: 1.2rem;
+              color: var(--o);
+              letter-spacing: 0.3em;
+              margin-bottom: 20px;
+              animation: pulse 2s infinite;
+            "
+          >
+            <i class="fas fa-arrow-left"></i> SELECT MODULE
+            <i class="fas fa-arrow-right"></i>
+          </div>
+          <div
+            style="
+              font-family: var(--mono);
+              font-size: 0.7rem;
+              color: rgba(255, 255, 255, 0.4);
+              line-height: 1.8;
+            "
+          >
+            Click <span style="color: var(--o2)">Character Remover</span> in the
+            left panel to launch the application
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR -->
+      <div class="sidebar r">
+        <div class="panel">
+          <div class="ptitle"><i class="fas fa-tasks"></i> Quick Stats</div>
+          <div style="display: grid; gap: 12px">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-family: var(--mono);
+                font-size: 0.6rem;
+                color: rgba(255, 255, 255, 0.4);
+              "
+            >
+              <span>Patterns</span>
+              <span style="color: var(--o2)">10</span>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-family: var(--mono);
+                font-size: 0.6rem;
+                color: rgba(255, 255, 255, 0.4);
+              "
+            >
+              <span>Rules</span>
+              <span style="color: var(--o2)">6</span>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-family: var(--mono);
+                font-size: 0.6rem;
+                color: rgba(255, 255, 255, 0.4);
+              "
+            >
+              <span>Modules</span>
+              <span style="color: var(--o2)">3</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="ptitle"><i class="fas fa-terminal"></i> Console</div>
+          <div
+            style="
+              font-family: var(--mono);
+              font-size: 0.55rem;
+              color: #0f0;
+              line-height: 1.8;
+              background: rgba(0, 0, 0, 0.3);
+              padding: 12px;
+              border: 1px solid rgba(0, 255, 0, 0.1);
+            "
+          >
+            <div>> SYSTEM_INIT</div>
+            <div>> LOADING_MODULES...</div>
+            <div style="color: var(--o2)">> ALL_SYSTEMS_GO</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM BAR -->
+      <div class="bottombar">
+        NEXUS COMMAND CENTER v2.2 | SECURE CONNECTION ESTABLISHED |
+        <span style="color: var(--o2); margin: 0 10px">●</span>
+        ALL SYSTEMS OPERATIONAL
+      </div>
+    </div>
+
+    <!-- JARVIS Cursor Script -->
+    <script src="character-remover/jarvis-cursor.js"></script>
+    <script>
+      // Initialize JARVIS cursor
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("NEXUS Command Center initialized");
+
+        // Cursor toggle functionality
+        const cursorToggle = document.getElementById("cursorToggle");
+        const canvas = document.getElementById("jarvis-canvas");
+
+        // Load saved preference
+        const savedPreference = localStorage.getItem("fancyCursor");
+        if (savedPreference !== null) {
+          const isOn = savedPreference === "true";
+          cursorToggle.checked = isOn;
+          applyCursorSetting(isOn);
+        }
+
+        // Toggle cursor on change
+        cursorToggle.addEventListener("change", function () {
+          const isEnabled = this.checked;
+          applyCursorSetting(isEnabled);
+          localStorage.setItem("fancyCursor", isEnabled);
+          console.log("Fancy cursor:", isEnabled ? "enabled" : "disabled");
+        });
+
+        function applyCursorSetting(isEnabled) {
+          if (canvas) {
+            canvas.style.display = isEnabled ? "block" : "none";
+          }
+          document.body.style.cursor = isEnabled ? "none" : "auto";
+        }
+
+        // Mobile navigation toggle
+        const mobileNavToggle = document.getElementById("mobileNavToggle");
+        const sidebar = document.querySelector(".sidebar");
+
+        if (mobileNavToggle && sidebar) {
+          mobileNavToggle.addEventListener("click", function () {
+            sidebar.classList.toggle("mobile-open");
+            const isOpen = sidebar.classList.contains("mobile-open");
+            this.innerHTML = isOpen
+              ? '<i class="fas fa-times"></i> <span>CLOSE</span>'
+              : '<i class="fas fa-bars"></i> <span>MODULES</span>';
+          });
+
+          // Close mobile nav when clicking a module link
+          const moduleLinks = sidebar.querySelectorAll(".module-btn");
+          moduleLinks.forEach((link) => {
+            link.addEventListener("click", function () {
+              sidebar.classList.remove("mobile-open");
+              mobileNavToggle.innerHTML =
+                '<i class="fas fa-bars"></i> <span>MODULES</span>';
+            });
+          });
+        }
+
+        // Handle window resize
+        let resizeTimer;
+        window.addEventListener("resize", function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            if (window.innerWidth > 1024) {
+              sidebar.classList.remove("mobile-open");
+              if (mobileNavToggle) {
+                mobileNavToggle.innerHTML =
+                  '<i class="fas fa-bars"></i> <span>MODULES</span>';
+              }
+            }
+          }, 250);
+        });
+      });
+    </script>
   </body>
 </html>
